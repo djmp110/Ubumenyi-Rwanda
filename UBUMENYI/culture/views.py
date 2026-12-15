@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.models import User
 from .forms import CulturalProfileForm, CulturalStoryForm
@@ -83,6 +84,7 @@ def member_stories(request, user_id):
 
 def story_create(request, user_id):
     user = get_object_or_404(User, pk=user_id)
+
     if request.method == "POST":
         form = CulturalStoryForm(request.POST)
         if form.is_valid():
@@ -91,11 +93,16 @@ def story_create(request, user_id):
             story.save()
             messages.success(request, f"Story “{story.title}” was published.")
             return redirect("story_detail", pk=story.pk)
-            
+        else:
+            messages.error(request, "Please fix the errors below.")
     else:
         form = CulturalStoryForm()
 
-    context = {"form": form, "action": "Create", "owner": user}
+    context = {
+        "form": form,
+        "action": "Create",
+        "owner": user,
+    }
     return render(request, "culture/story_form.html", context)
 
 
@@ -120,3 +127,25 @@ def story_delete(request, pk):
         messages.info(request, f"Story “{story.title}” was deleted.")
         return redirect("story_list")
     return render(request, "culture/story_delete.html", {"story": story})
+
+
+
+@login_required
+def my_story_create(request):
+    if request.method == "POST":
+        form = CulturalStoryForm(request.POST)
+        if form.is_valid():
+            story = form.save(commit=False)
+            story.user = request.user
+            story.save()
+            messages.success(request, f"Story “{story.title}” was published.")
+            return redirect("story_detail", pk=story.pk)
+        messages.error(request, "Please fix the errors below.")
+    else:
+        form = CulturalStoryForm()
+
+    return render(request, "culture/story_form.html", {
+        "form": form,
+        "action": "Create",
+        "owner": request.user,
+    })

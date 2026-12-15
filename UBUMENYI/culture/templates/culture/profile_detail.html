@@ -18,5 +18,6 @@
     <a class="btn btn-danger" href="{% url 'profile_delete' profile.pk %}">Delete</a>
     <a class="btn btn-secondary" href="{% url 'member_list' %}">Back to members</a>
     <a class="btn" href="{% url 'member_stories' profile.user.id %}">View stories</a>
+    <a class="btn" href="{% url 'story_create' profile.user.id %}">Add story</a>
 </div>
 {% endblock %}

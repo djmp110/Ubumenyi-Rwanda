@@ -29,4 +29,5 @@ urlpatterns = [
          views.story_update, name="story_update"),
     path("stories/<int:pk>/delete/",
          views.story_delete, name="story_delete"),
+    path("stories/add/", views.my_story_create, name="my_story_create"),
 ]

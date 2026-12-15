@@ -4,8 +4,22 @@
 <h1 class="page-title">Cultural Stories</h1>
 <p class="page-subtitle">Traditions, proverbs, songs, crafts, history and language.</p>
 
+<!-- 👇 Add-story entry point at the top -->
+<div class="actions" style="margin-bottom:1rem;">
+    {% if request.user.is_authenticated %}
+        <a class="btn" href="{% url 'my_story_create' %}">Add story</a>
+    {% else %}
+        <a class="btn" href="{% url 'login' %}?next={% url 'my_story_create' %}">
+            Log in to add a story
+        </a>
+    {% endif %}
+    <a class="btn btn-secondary" href="{% url 'member_list' %}">Browse members</a>
+</div>
+
 <div class="search-bar">
-    <input id="live-search" type="text" placeholder="Search stories by title, category or author…" aria-label="Search stories">
+    <input id="live-search" type="text"
+           placeholder="Search stories by title, category or author…"
+           aria-label="Search stories">
 </div>
 
 {% for story in stories %}
@@ -21,5 +35,7 @@
     <div class="empty-state">No stories yet.</div>
 {% endfor %}
 
-<div id="search-empty" class="empty-state" style="display:none;">No stories match your search.</div>
+<div id="search-empty" class="empty-state" style="display:none;">
+    No stories match your search.
+</div>
 {% endblock %}

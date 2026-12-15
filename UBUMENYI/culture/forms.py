@@ -17,5 +17,31 @@ class CulturalStoryForm(forms.ModelForm):
         model = CulturalStory
         fields = ["title", "content", "category"]
         widgets = {
-            "content": forms.Textarea(attrs={"rows": 6, "maxlength": 5000}),
+            "title": forms.TextInput(attrs={
+                "placeholder": "e.g. The proverb of the tortoise",
+                "maxlength": 200,
+            }),
+            "content": forms.Textarea(attrs={
+                "rows": 8,
+                "maxlength": 5000,
+                "placeholder": "Write the story, proverb, song, craft, history or language note…",
+            }),
+            "category": forms.Select(),
         }
+        labels = {
+            "title": "Story title",
+            "content": "Story content",
+            "category": "Cultural category",
+        }
+
+    def clean_title(self):
+        title = self.cleaned_data["title"].strip()
+        if len(title) < 3:
+            raise forms.ValidationError("Title must be at least 3 characters.")
+        return title
+
+    def clean_content(self):
+        content = self.cleaned_data["content"].strip()
+        if len(content) < 20:
+            raise forms.ValidationError("Content must be at least 20 characters.")
+        return content

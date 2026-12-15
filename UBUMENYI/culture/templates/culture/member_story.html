@@ -2,9 +2,31 @@
 {% block title %}Stories by {{ user.username }}{% endblock %}
 {% block content %}
 <h1 class="page-title">Stories by {{ user.username }}</h1>
+<p class="page-subtitle">
+    {{ stories|length }} story{{ stories|length|pluralize }}
+</p>
 
+<!-- 👇 Add-story entry point -->
 <div class="actions" style="margin-bottom:1rem;">
-    <a class="btn" href="{% url 'story_create' user.id %}">Add story</a>
+
+    {% if request.user.is_authenticated and request.user == user %}
+        {# Viewing my own page → use the login-aware route #}
+        <a class="btn" href="{% url 'my_story_create' %}">Add story</a>
+
+    {% elif not request.user.is_authenticated %}
+        {# Anonymous visitor → ask them to log in, then come back here #}
+        <a class="btn" href="{% url 'login' %}?next={% url 'my_story_create' %}">
+            Log in to add a story
+        </a>
+
+    {% else %}
+        {# Logged in, but viewing someone else's page → add on their behalf
+           (remove this branch if you don't want that behavior) #}
+        <a class="btn btn-outline" href="{% url 'story_create' user.id %}">
+            Add story for {{ user.username }}
+        </a>
+    {% endif %}
+
     <a class="btn btn-secondary" href="{% url 'member_list' %}">Back to members</a>
 </div>
 

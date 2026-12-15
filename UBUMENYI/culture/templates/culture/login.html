@@ -1,0 +1,14 @@
+{% extends "culture/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<h1 class="page-title">Log in</h1>
+<div class="form-card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button class="btn" type="submit">Log in</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
