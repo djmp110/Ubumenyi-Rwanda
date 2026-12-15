@@ -1,0 +1,17 @@
+{% extends "culture/base.html" %}
+{% block title %}Delete Story{% endblock %}
+{% block content %}
+<h1 class="page-title">Delete Story?</h1>
+<p class="page-subtitle">Delete <strong>{{ story.title }}</strong>? This cannot be undone.</p>
+
+<div class="actions">
+    <form method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="button" class="btn btn-danger"
+                data-confirm-delete="Delete the story '{{ story.title }}'?">
+            Yes, delete
+        </button>
+    </form>
+    <a class="btn btn-secondary" href="{% url 'story_detail' story.pk %}">Cancel</a>
+</div>
+{% endblock %}

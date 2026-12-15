@@ -1,0 +1,45 @@
+{% extends "culture/base.html" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<h1 class="page-title">Cultural Members</h1>
+<p class="page-subtitle">People sharing their cultural knowledge.</p>
+
+<div class="search-bar">
+    <input id="live-search" type="text" placeholder="Search members by name or role…" aria-label="Search members">
+</div>
+
+<ul class="member-list">
+    {% for user in members %}
+        <li class="member-row" data-searchable>
+            <div class="member-info">
+                <span class="avatar">{{ user.username|first|upper }}</span>
+                <div>
+                    <div class="member-name">{{ user.username }}</div>
+                    <div class="member-role">
+                        {% if user.cultural_profile %}
+                            {{ user.cultural_profile.get_cultural_role_display }}
+                            {% if user.cultural_profile.region %} · {{ user.cultural_profile.region }}{% endif %}
+                        {% else %}
+                            No profile yet
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="member-links">
+                {% if user.cultural_profile %}
+                    <a class="btn btn-sm" href="{% url 'profile_detail' user.cultural_profile.pk %}">View profile</a>
+                    <a class="btn btn-sm btn-outline" href="{% url 'profile_update' user.cultural_profile.pk %}">Edit</a>
+                {% else %}
+                    <a class="btn btn-sm" href="{% url 'profile_create' user.id %}">Create profile</a>
+                {% endif %}
+                <a class="btn btn-sm btn-secondary" href="{% url 'member_stories' user.id %}">Stories</a>
+                <a class="btn btn-sm btn-secondary" href="{% url 'story_create' user.id %}">Add story</a>
+            </div>
+        </li>
+    {% empty %}
+        <li class="empty-state">No members yet.</li>
+    {% endfor %}
+</ul>
+
+<div id="search-empty" class="empty-state" style="display:none;">No members match your search.</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "culture/base.html" %}
+{% block title %}Cultural Stories{% endblock %}
+{% block content %}
+<h1 class="page-title">Cultural Stories</h1>
+<p class="page-subtitle">Traditions, proverbs, songs, crafts, history and language.</p>
+
+<div class="search-bar">
+    <input id="live-search" type="text" placeholder="Search stories by title, category or author…" aria-label="Search stories">
+</div>
+
+{% for story in stories %}
+    <article class="card" data-searchable>
+        <h2><a href="{% url 'story_detail' story.pk %}">{{ story.title }}</a></h2>
+        <div class="card-meta">
+            <span class="tag">{{ story.get_category_display }}</span>
+            <span>by {{ story.user.username }}</span>
+            <span>· {{ story.created_at|date:"Y-m-d H:i" }}</span>
+        </div>
+    </article>
+{% empty %}
+    <div class="empty-state">No stories yet.</div>
+{% endfor %}
+
+<div id="search-empty" class="empty-state" style="display:none;">No stories match your search.</div>
+{% endblock %}

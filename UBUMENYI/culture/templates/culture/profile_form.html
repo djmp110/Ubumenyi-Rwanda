@@ -1,0 +1,20 @@
+{% extends "culture/base.html" %}
+{% block title %}{{ action }} Cultural Profile{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ action }} Cultural Profile{% if owner %} for {{ owner.username }}{% endif %}</h1>
+<p class="page-subtitle">Tell the community about your cultural background.</p>
+
+<div class="form-card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button class="btn" type="submit">{{ action }}</button>
+            <a class="btn btn-secondary"
+               href="{% if owner.cultural_profile %}{% url 'profile_detail' owner.cultural_profile.pk %}{% else %}{% url 'member_list' %}{% endif %}">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

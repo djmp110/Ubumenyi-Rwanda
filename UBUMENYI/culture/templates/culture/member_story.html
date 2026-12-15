@@ -1,0 +1,22 @@
+{% extends "culture/base.html" %}
+{% block title %}Stories by {{ user.username }}{% endblock %}
+{% block content %}
+<h1 class="page-title">Stories by {{ user.username }}</h1>
+
+<div class="actions" style="margin-bottom:1rem;">
+    <a class="btn" href="{% url 'story_create' user.id %}">Add story</a>
+    <a class="btn btn-secondary" href="{% url 'member_list' %}">Back to members</a>
+</div>
+
+{% for story in stories %}
+    <article class="card">
+        <h2><a href="{% url 'story_detail' story.pk %}">{{ story.title }}</a></h2>
+        <div class="card-meta">
+            <span class="tag">{{ story.get_category_display }}</span>
+            <span>· {{ story.created_at|date:"Y-m-d H:i" }}</span>
+        </div>
+    </article>
+{% empty %}
+    <div class="empty-state">No stories yet.</div>
+{% endfor %}
+{% endblock %}
