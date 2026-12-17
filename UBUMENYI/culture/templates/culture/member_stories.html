@@ -6,36 +6,35 @@
     {{ stories|length }} story{{ stories|length|pluralize }}
 </p>
 
-<!-- 👇 Add-story entry point -->
 <div class="actions" style="margin-bottom:1rem;">
-
     {% if request.user.is_authenticated and request.user == user %}
-        {# Viewing my own page → use the login-aware route #}
         <a class="btn" href="{% url 'my_story_create' %}">Add story</a>
-
     {% elif not request.user.is_authenticated %}
-        {# Anonymous visitor → ask them to log in, then come back here #}
         <a class="btn" href="{% url 'login' %}?next={% url 'my_story_create' %}">
             Log in to add a story
         </a>
-
     {% else %}
-        {# Logged in, but viewing someone else's page → add on their behalf
-           (remove this branch if you don't want that behavior) #}
         <a class="btn btn-outline" href="{% url 'story_create' user.id %}">
             Add story for {{ user.username }}
         </a>
     {% endif %}
-
     <a class="btn btn-secondary" href="{% url 'member_list' %}">Back to members</a>
 </div>
 
 {% for story in stories %}
-    <article class="card">
-        <h2><a href="{% url 'story_detail' story.pk %}">{{ story.title }}</a></h2>
-        <div class="card-meta">
-            <span class="tag">{{ story.get_category_display }}</span>
-            <span>· {{ story.created_at|date:"Y-m-d H:i" }}</span>
+    <article class="card story-card">
+        {% if story.image %}
+            <div class="story-card-thumb">
+                <img src="{{ story.image.url }}" alt="{{ story.title }}" loading="lazy">
+            </div>
+        {% endif %}
+        <div class="story-card-body">
+            <h2><a href="{% url 'story_detail' story.pk %}">{{ story.title }}</a></h2>
+            <div class="card-meta">
+                <span class="tag">{{ story.get_category_display }}</span>
+                <span>· {{ story.created_at|date:"Y-m-d H:i" }}</span>
+                {% if story.video %}<span class="tag tag-video">🎬</span>{% endif %}
+            </div>
         </div>
     </article>
 {% empty %}

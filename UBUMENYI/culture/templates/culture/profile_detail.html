@@ -1,23 +1,32 @@
-{% extends "culture/base.html" %}
-{% block title %}Profile — {{ profile.user.username }}{% endblock %}
-{% block content %}
-<h1 class="page-title">{{ profile.user.username }}</h1>
-
-<div class="card">
-    <div class="card-meta">
-        <span class="tag">{{ profile.get_cultural_role_display }}</span>
-        {% if profile.region %}<span>{{ profile.region }}</span>{% endif %}
-        {% if profile.language %}<span>· {{ profile.language }}</span>{% endif %}
+<div class="card profile-card">
+    <div class="profile-header">
+        {% if profile.profile_picture %}
+            <img class="profile-avatar-img" src="{{ profile.profile_picture.url }}"
+                 alt="{{ profile.user.username }}">
+        {% else %}
+            <span class="avatar avatar-lg">{{ profile.user.username|first|upper }}</span>
+        {% endif %}
+        <div>
+            <h1 class="page-title" style="margin:0;">{{ profile.user.username }}</h1>
+            <div class="card-meta">
+                <span class="tag">{{ profile.get_cultural_role_display }}</span>
+                {% if profile.region %}<span>{{ profile.region }}</span>{% endif %}
+                {% if profile.language %}<span>· {{ profile.language }}</span>{% endif %}
+            </div>
+        </div>
     </div>
+    <div class="actions">
+    {% if request.user == profile.user or request.user.is_staff %}
+        <a class="btn" href="{% url 'profile_update' profile.pk %}">Edit</a>
+        <a class="btn btn-danger" href="{% url 'profile_delete' profile.pk %}">Delete</a>
+    {% endif %}
+    <a class="btn btn-secondary" href="{% url 'member_list' %}">Back to members</a>
+    <a class="btn" href="{% url 'member_stories' profile.user.id %}">View stories</a>
+    {% if request.user.is_authenticated and request.user == profile.user %}
+        <a class="btn btn-outline" href="{% url 'my_story_create' %}">Add story</a>
+    {% endif %}
+</div>
+
     <p><strong>Bio:</strong> {{ profile.bio|default:"-"|linebreaks }}</p>
     <p><strong>Joined:</strong> {{ profile.joined_at|default:"-" }}</p>
 </div>
-
-<div class="actions">
-    <a class="btn" href="{% url 'profile_update' profile.pk %}">Edit</a>
-    <a class="btn btn-danger" href="{% url 'profile_delete' profile.pk %}">Delete</a>
-    <a class="btn btn-secondary" href="{% url 'member_list' %}">Back to members</a>
-    <a class="btn" href="{% url 'member_stories' profile.user.id %}">View stories</a>
-    <a class="btn" href="{% url 'story_create' profile.user.id %}">Add story</a>
-</div>
-{% endblock %}

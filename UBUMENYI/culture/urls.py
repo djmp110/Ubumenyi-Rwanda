@@ -1,9 +1,20 @@
 from django.urls import path
+from django.contrib.auth import views as auth_views
 from . import views
 
 urlpatterns = [
-    # --- Home & Members ---
+    # --- Home ---
     path("", views.home, name="home"),
+
+    # --- Auth ---
+    path("signup/", views.signup, name="signup"),
+    path("login/", auth_views.LoginView.as_view(
+        template_name="culture/login.html",
+        redirect_authenticated_user=True,
+    ), name="login"),
+    path("logout/", views.logout_view, name="logout"),
+
+    # --- Members ---
     path("members/", views.member_list, name="member_list"),
 
     # --- Cultural Profile (OneToOne) ---
@@ -16,9 +27,11 @@ urlpatterns = [
     path("profile/<int:pk>/delete/",
          views.profile_delete, name="profile_delete"),
 
-    # --- Cultural Posts (ForeignKey to User) ---
+    # --- Cultural Stories (ForeignKey) ---
     path("stories/",
          views.story_list, name="story_list"),
+    path("stories/add/",
+         views.my_story_create, name="my_story_create"),
     path("stories/<int:pk>/",
          views.story_detail, name="story_detail"),
     path("members/<int:user_id>/stories/",
@@ -29,5 +42,4 @@ urlpatterns = [
          views.story_update, name="story_update"),
     path("stories/<int:pk>/delete/",
          views.story_delete, name="story_delete"),
-    path("stories/add/", views.my_story_create, name="my_story_create"),
 ]

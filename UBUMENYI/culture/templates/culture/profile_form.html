@@ -5,7 +5,7 @@
 <p class="page-subtitle">Tell the community about your cultural background.</p>
 
 <div class="form-card">
-    <form method="post">
+    <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         {{ form.as_p }}
         <div class="actions">

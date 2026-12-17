@@ -1,6 +1,4 @@
-/* ============================================================
-   Ubumenyi Culture — Interactions
-   ============================================================ */
+
 (function () {
     "use strict";
 
@@ -143,3 +141,51 @@
         });
     });
 })();
+    /* ---------- 9. Image + video preview before upload ---------- */
+    function setupPreview(inputId, previewId, tag) {
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+        if (!input || !preview) return;
+
+        const el = preview.querySelector(tag);
+
+        input.addEventListener("change", () => {
+            const file = input.files && input.files[0];
+            if (!file) {
+                preview.hidden = true;
+                el.removeAttribute("src");
+                return;
+            }
+
+            // Basic client-side type + size check
+            const maxMB = tag === "video" ? 100 : 10;
+            if (file.size > maxMB * 1024 * 1024) {
+                alert(`${tag} is too large. Max ${maxMB} MB.`);
+                input.value = "";
+                preview.hidden = true;
+                return;
+            }
+
+            const url = URL.createObjectURL(file);
+            el.src = url;
+            preview.hidden = false;
+
+            // Revoke the object URL when the media loads to free memory
+            el.onload = el.onloadeddata = () => URL.revokeObjectURL(url);
+        });
+    }
+
+    // The form fields are rendered by Django with ids like id_image, id_video
+    setupPreview("id_image", "image-preview", "img");
+    setupPreview("id_video", "video-preview", "video");
+
+    /* ---------- 10. Video size hint on the file input ---------- */
+    document.querySelectorAll('input[type="file"]').forEach((input) => {
+        input.addEventListener("change", () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const mb = (file.size / (1024 * 1024)).toFixed(1);
+            const hint = input.parentNode.querySelector(".file-size-hint");
+            if (hint) hint.textContent = `Selected: ${file.name} (${mb} MB)`;
+        });
+    });

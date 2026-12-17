@@ -5,7 +5,8 @@
 <p class="page-subtitle">Share a tradition, proverb, song, craft, history or language note.</p>
 
 <div class="form-card">
-    <form method="post" novalidate>
+    <!--  enctype is REQUIRED for file uploads -->
+    <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
 
         {% if form.non_field_errors %}
@@ -28,6 +29,14 @@
                 {% endif %}
             </div>
         {% endfor %}
+
+        <!--  Preview containers (filled by JS) -->
+        <div id="image-preview" class="media-preview" hidden>
+            <img alt="Image preview">
+        </div>
+        <div id="video-preview" class="media-preview" hidden>
+            <video controls muted></video>
+        </div>
 
         <div class="actions">
             <button class="btn" type="submit">{{ action }} story</button>

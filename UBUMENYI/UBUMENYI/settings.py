@@ -130,10 +130,17 @@ MAILERS = {
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-STATIC_URL = "static/"
-STATICFILES_DIRS = [BASE_DIR / "static"]     # project-level static folder
-STATIC_ROOT = BASE_DIR / "staticfiles"       # for collectstatic (production)
-
-# Media (only needed if you later add ProfileMedia image upload)
+# ---------- Media (user uploads) ----------
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# ---------- Upload limits ----------
+# 10 MB per image, 100 MB per video (adjust as needed)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024        # 10 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024        # 10 MB
+
+
+# ---------- Authentication ----------
+LOGIN_URL = "/login/"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/"
