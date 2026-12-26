@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Top learners{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Top learners</h1>
+  <ol class="path">
+    {% for learner in learners %}
+      <li>
+        <div class="person">{% include "culture/_avatar.html" with person=learner.user %}<strong>{{ learner.user.username }}</strong></div>
+        <span><strong>{{ learner.points }}</strong> points</span>
+      </li>
+    {% endfor %}
+  </ol>
+  {% if not learners %}<div class="empty"><p>No scores yet. Pass a quiz to be the first.</p></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}{{ person.username }}{% endblock %}
+{% block portal %}
+<p><a href="{% url 'manage_users' %}">Back to all users</a></p>
+<h1>{{ person.username }}</h1>
+<p>{{ person.email }}. Role: <strong>{{ role }}</strong>. Joined {{ person.date_joined|date:"j F Y" }}.
+{% if has_two_factor %}Two-step login is on.{% else %}Two-step login is off.{% endif %}
+{% if not person.is_active %}<strong>This account cannot sign in.</strong>{% endif %}</p>
+
+{% if locked %}
+  <p class="note">Owner accounts cannot be changed here.</p>
+{% else %}
+  <form method="post" class="form">
+    {% csrf_token %}
+    <input type="hidden" name="do" value="role">
+    <div><label for="role">Role</label>
+      <select id="role" name="role">{% for value, label in roles %}<option value="{{ value }}" {% if label == role %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div><label for="pw-role">Your password</label><input id="pw-role" type="password" name="password" autocomplete="current-password" required></div>
+    <button class="button">Change role</button>
+  </form>
+  <section class="section">
+    <div class="section-head"><h2>Other actions</h2></div>
+    <form method="post" class="form">
+      {% csrf_token %}
+      <div><label for="pw-other">Your password</label><input id="pw-other" type="password" name="password" autocomplete="current-password" required></div>
+      <div class="actions">
+        {% if person.is_active %}<button class="button plain" name="do" value="block">Stop this account from signing in</button>
+        {% else %}<button class="button plain" name="do" value="unblock">Allow signing in again</button>{% endif %}
+        {% if has_two_factor %}<button class="button plain" name="do" value="reset">Reset two-step login</button>{% endif %}
+      </div>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

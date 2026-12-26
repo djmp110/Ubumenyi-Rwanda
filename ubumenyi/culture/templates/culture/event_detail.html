@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>{{ event.title }}</h1>
+  <p><strong>{{ event.starts_at|date:"l j F Y, H:i" }}</strong><br>{{ event.location }}{% if event.country %}, <a href="{{ event.country.get_absolute_url }}">{{ event.country.name }}</a>{% endif %}</p>
+  {% if event.picture %}<img class="story-media" src="{{ event.picture.url }}" alt="">{% endif %}
+  {% if is_past %}<p class="muted">This event has passed.</p>{% endif %}
+  <div class="story-body">{{ event.description|linebreaks }}</div>
+  <p class="meta">{{ interest_count }} member{{ interest_count|pluralize }} interested{% if event.created_by %}. Added by {{ event.created_by.username }}{% endif %}.</p>
+  <div class="actions">
+    {% if not is_past %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'event_interest' event.pk %}">{% csrf_token %}
+          <button class="button {% if is_interested %}on{% endif %}">{% if is_interested %}You are interested{% else %}I am interested{% endif %}</button></form>
+      {% else %}
+        <a class="button" href="{% url 'login' %}?next={{ request.path }}">Log in to show interest</a>
+      {% endif %}
+    {% endif %}
+    {% if can_manage %}
+      <form method="post" action="{% url 'event_delete' event.pk %}" data-confirm="Delete this event?">{% csrf_token %}<button class="button plain">Delete event</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

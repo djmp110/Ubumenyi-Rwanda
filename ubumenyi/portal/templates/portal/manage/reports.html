@@ -1,0 +1,30 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Reports{% endblock %}
+{% block portal %}
+<h1>Reports to check</h1>
+<ul class="rows">
+  {% for report in page %}
+    <li>
+      <div>
+        <strong>{{ report.get_reason_display }}</strong>
+        <div class="meta">Reported by {{ report.reporter.username }} on {{ report.created_at|date:"j F, H:i" }}</div>
+        <blockquote class="reported">
+          {% if report.story %}Story: <a href="{{ report.story.get_absolute_url }}">{{ report.story.title }}</a>
+          {% elif report.comment %}Comment by {{ report.comment.user.username }}: {{ report.comment.body }}
+          {% elif report.topic %}Discussion: <a href="{{ report.topic.get_absolute_url }}">{{ report.topic.title }}</a>
+          {% elif report.reply %}Reply by {{ report.reply.author.username }}: {{ report.reply.body }}
+          {% elif report.message %}Private message from {{ report.message.sender.username }}: {{ report.message.body }}{% endif %}
+        </blockquote>
+        {% if report.details %}<p>{{ report.details }}</p>{% endif %}
+      </div>
+      <div class="actions">
+        <form method="post" action="{% url 'manage_report_action' report.pk 'hide' %}">{% csrf_token %}<button class="button small">Hide it</button></form>
+        <form method="post" action="{% url 'manage_report_action' report.pk 'dismiss' %}">{% csrf_token %}<button class="button plain small">Nothing is wrong</button></form>
+      </div>
+    </li>
+  {% empty %}
+    <li>No reports to check.</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My progress{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>My progress</h1>
+  <div class="stats">
+    <div><strong>{{ stats.points }}</strong>points</div>
+    <div><strong>{{ streak }}</strong>day streak</div>
+    <div><strong>{{ completed }} / {{ total_lessons }}</strong>lesson{{ total_lessons|pluralize }} completed</div>
+  </div>
+  <ul class="rows">
+    {% for row in progress %}
+      <li>
+        <a href="{{ row.lesson.get_absolute_url }}">{{ row.lesson.title }}</a>
+        <span class="meta">Best score {{ row.best_correct }} of {{ row.total }}{% if row.completed_at %}, completed{% endif %}</span>
+      </li>
+    {% empty %}
+      <li>You have not taken a quiz yet. <a href="{% url 'learn_home' %}">Choose a course</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

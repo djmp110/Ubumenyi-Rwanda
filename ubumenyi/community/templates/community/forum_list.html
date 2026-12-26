@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Forum{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <div class="section-head">
+    <h1>Forum</h1>
+    <a class="button" href="{% url 'forum_new' %}">Start a discussion</a>
+  </div>
+  <ul class="filter-links">
+    <li><a href="{% url 'forum_list' %}" {% if not active %}aria-current="page"{% endif %}>All</a></li>
+    {% for pillar in pillars %}<li><a href="?pillar={{ pillar.slug }}" {% if active == pillar %}aria-current="page"{% endif %}>{{ pillar.title }}</a></li>{% endfor %}
+  </ul>
+  <ul class="rows">
+    {% for topic in page %}
+      <li>
+        <div>
+          <a href="{{ topic.get_absolute_url }}"><strong>{{ topic.title }}</strong></a>
+          <div class="meta">{{ topic.author.username }}, {{ topic.created_at|timesince }} ago{% if topic.pillar %}, {{ topic.pillar.title }}{% endif %}{% if topic.is_hidden %} (hidden){% endif %}</div>
+        </div>
+        <span class="meta">{{ topic.reply_count }} repl{{ topic.reply_count|pluralize:"y,ies" }}</span>
+      </li>
+    {% empty %}
+      <li>No discussion yet. Ask the first question.</li>
+    {% endfor %}
+  </ul>
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}{% if active %}&amp;pillar={{ active.slug }}{% endif %}">Newer</a>{% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?page={{ page.next_page_number }}{% if active %}&amp;pillar={{ active.slug }}{% endif %}">Older</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

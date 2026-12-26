@@ -1,0 +1,15 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Activity record{% endblock %}
+{% block portal %}
+<h1>Activity record</h1>
+<p>Sign-ins and important actions. Nobody can change this record here.</p>
+<ul class="rows">
+  {% for event in page %}
+    <li><div><strong>{{ event.label }}</strong>{% if event.target %}<div class="meta">{{ event.target }}</div>{% endif %}</div>
+      <span class="meta">{{ event.actor_name|default:"visitor" }}, {{ event.created_at|date:"j M Y, H:i" }}{% if event.ip %}, {{ event.ip }}{% endif %}</span></li>
+  {% empty %}
+    <li>Nothing yet.</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}

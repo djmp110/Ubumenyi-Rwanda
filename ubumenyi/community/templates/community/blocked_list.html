@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Blocked members{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Blocked members</h1>
+  <p>A blocked member cannot send you messages, follow you or reply to you.</p>
+  <ul class="rows">
+    {% for block in blocks %}
+      <li>
+        <strong>{{ block.blocked.username }}</strong>
+        <form method="post" action="{% url 'block_toggle' block.blocked.pk %}">{% csrf_token %}<button class="button plain small">Unblock</button></form>
+      </li>
+    {% empty %}
+      <li>You have not blocked anyone.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

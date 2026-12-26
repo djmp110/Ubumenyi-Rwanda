@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <p><a href="{% url 'forum_list' %}">Forum</a></p>
+  <h1>{{ topic.title }}</h1>
+  {% if topic.is_hidden %}<p class="note">A moderator has hidden this discussion.</p>{% endif %}
+  <p class="meta"><strong>{{ topic.author.username }}</strong>, {{ topic.created_at|date:"j F Y" }}{% if topic.pillar %}, {{ topic.pillar.title }}{% endif %}</p>
+  <div class="story-body">{{ topic.body|linebreaks }}</div>
+  <div class="actions">
+    {% if can_manage %}
+      <form method="post" action="{% url 'forum_delete' topic.pk %}" data-confirm="Delete this discussion and its replies?">{% csrf_token %}<button class="button plain small">Delete</button></form>
+    {% endif %}
+    {% if user.is_authenticated and user != topic.author %}<a href="{% url 'report_topic' topic.pk %}">Report</a>{% endif %}
+  </div>
+
+  <section class="section">
+    <div class="section-head"><h2>Replies</h2></div>
+    {% for reply in replies %}
+      <div class="comment" id="reply-{{ reply.pk }}">
+        <p class="meta"><strong>{{ reply.author.username }}</strong>, {{ reply.created_at|timesince }} ago{% if reply.is_hidden %} (hidden){% endif %}</p>
+        <p>{{ reply.body|linebreaksbr }}</p>
+        {% if user.is_authenticated and user != reply.author %}<a class="meta" href="{% url 'report_reply' reply.pk %}">Report</a>{% endif %}
+      </div>
+    {% empty %}
+      <p class="muted">No replies yet.</p>
+    {% endfor %}
+
+    {% if topic.is_locked %}
+      <p class="note">This discussion is closed.</p>
+    {% elif user.is_authenticated %}
+      <form method="post" action="{% url 'forum_reply' topic.pk %}" class="form">
+        {% csrf_token %}{{ form }}
+        <button class="button">Post reply</button>
+      </form>
+    {% else %}
+      <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to reply.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

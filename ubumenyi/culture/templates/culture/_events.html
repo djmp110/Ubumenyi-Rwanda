@@ -1,0 +1,14 @@
+<ul class="rows">
+  {% for event in events %}
+    <li>
+      <div class="event">
+        <div class="date-block"><span>{{ event.starts_at|date:"M Y" }}</span><strong>{{ event.starts_at|date:"j" }}</strong></div>
+        {% if event.picture %}<img class="thumb" src="{{ event.picture.url }}" alt="" loading="lazy">{% endif %}
+        <div>
+          <h3><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></h3>
+          <p class="meta">{{ event.starts_at|date:"l, H:i" }} at {{ event.location }}</p>
+        </div>
+      </div>
+    </li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ pillar.title }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <p><a href="{% url 'learn_home' %}">All pillars</a></p>
+  <h1>{{ pillar.title }}</h1>
+  {% if pillar.title_rw %}<p class="rw lead" lang="rw">{{ pillar.title_rw }}</p>{% endif %}
+  <p class="narrow-block">{{ pillar.description }}</p>
+  {% if pillar.picture %}<img class="chapter-picture" src="{{ pillar.picture.url }}" alt="">{% endif %}
+  <ul class="rows">
+    {% for lesson in lessons %}
+      <li>
+        <div class="chapter-row">{% if lesson.picture %}<img class="thumb" src="{{ lesson.picture.url }}" alt="" loading="lazy">{% endif %}<div>
+        <a href="{{ lesson.get_absolute_url }}"><strong>{{ lesson.title }}</strong></a>
+        {% if lesson.title_rw %}<span class="rw muted" lang="rw">{{ lesson.title_rw }}</span>{% endif %}
+        {% if lesson.is_done %}<span class="done">Completed</span>{% endif %}
+        {% if lesson.status != "published" %}<span class="done draft">{{ lesson.get_status_display }}</span>{% endif %}
+        <div class="meta">{{ lesson.course.title }}</div>
+        </div></div>
+      </li>
+    {% empty %}
+      <li>No chapters yet.</li>
+    {% endfor %}
+  </ul>
+  <p class="section"><a href="{% url 'forum_list' %}?pillar={{ pillar.slug }}">Discuss {{ pillar.title }} in the forum</a></p>
+</div>
+{% endblock %}

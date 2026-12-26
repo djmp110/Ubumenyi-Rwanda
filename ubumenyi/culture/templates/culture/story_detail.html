@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <article class="narrow">
+    <h1>{{ story.title }}</h1>
+    {% if story.is_hidden %}<ul class="messages"><li class="error">A moderator has hidden this story. Only you and moderators can see it.</li></ul>{% endif %}
+    <div class="person">
+      {% include "culture/_avatar.html" with person=story.user %}
+      <div>
+        <a href="{% url 'member_stories' story.user.pk %}"><strong>{{ story.user.username }}</strong></a>
+        <div class="meta">
+          {{ story.created_at|date:"j F Y" }},
+          <a href="{% url 'story_list' %}?category={{ story.category }}">{{ story.get_category_display }}</a>{% if story.country %},
+          <a href="{{ story.country.get_absolute_url }}">{{ story.country.name }}</a>{% endif %},
+          read {{ story.views }} time{{ story.views|pluralize }}
+        </div>
+      </div>
+    </div>
+
+    {% if story.image %}<img class="story-media" src="{{ story.image.url }}" alt="">{% endif %}
+    {% if story.video %}<video class="story-media" src="{{ story.video.url }}" controls preload="metadata"></video>{% endif %}
+
+    <div class="story-body">{{ story.content|linebreaks }}</div>
+
+    {% with tags=story.tags.all %}{% if tags %}
+      <ul class="tags">{% for tag in tags %}<li><a href="{% url 'story_list' %}?tag={{ tag.slug|urlencode }}">{{ tag.name }}</a></li>{% endfor %}</ul>
+    {% endif %}{% endwith %}
+
+    <div class="actions">
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'story_like' story.pk %}">{% csrf_token %}
+          <button class="button {% if liked %}on{% else %}plain{% endif %}" aria-pressed="{{ liked|yesno:'true,false' }}">{% if liked %}Liked{% else %}Like{% endif %} ({{ like_count }})</button></form>
+        <form method="post" action="{% url 'story_bookmark' story.pk %}">{% csrf_token %}
+          <button class="button {% if saved %}on{% else %}plain{% endif %}" aria-pressed="{{ saved|yesno:'true,false' }}">{% if saved %}Saved{% else %}Save{% endif %}</button></form>
+      {% else %}
+        <a class="button plain" href="{% url 'login' %}?next={{ request.path }}">Log in to like ({{ like_count }})</a>
+      {% endif %}
+      <a class="button plain" href="https://wa.me/?text={{ request.build_absolute_uri|urlencode:'' }}" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+      {% if can_manage %}
+        <a class="button plain" href="{% url 'story_update' story.pk %}">Edit</a>
+        <a class="button plain" href="{% url 'story_delete' story.pk %}">Delete</a>
+      {% endif %}
+      {% if user.is_authenticated and user != story.user %}<a href="{% url 'report_story' story.pk %}">Report</a>{% endif %}
+    </div>
+  </article>
+
+  <section class="section narrow" id="comments">
+    <div class="section-head"><h2>Comments ({{ comment_count }})</h2></div>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'comment_create' story.pk %}" class="form">
+        {% csrf_token %}
+        <div><label for="body">Add a comment</label><textarea id="body" name="body" rows="3" maxlength="1000" required></textarea></div>
+        <button class="button">Post comment</button>
+      </form>
+    {% else %}
+      <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to join the conversation.</p>
+    {% endif %}
+
+    {% for comment in comments %}
+      <div class="comment" id="comment-{{ comment.pk }}">
+        {% include "culture/_comment.html" with item=comment %}
+        <div class="replies">
+          {% for reply in comment.shown_replies %}
+            <div class="comment" id="comment-{{ reply.pk }}">{% include "culture/_comment.html" with item=reply %}</div>
+          {% endfor %}
+        </div>
+        {% if user.is_authenticated %}
+          <details>
+            <summary>Reply</summary>
+            <form method="post" action="{% url 'comment_create' story.pk %}" class="form">
+              {% csrf_token %}<input type="hidden" name="parent" value="{{ comment.pk }}">
+              <div><textarea name="body" rows="2" maxlength="1000" required aria-label="Your reply to {{ comment.user.username }}"></textarea></div>
+              <button class="button small">Post reply</button>
+            </form>
+          </details>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p class="muted">No comments yet.</p>
+    {% endfor %}
+  </section>
+
+  {% if related %}
+  <section class="section">
+    <div class="section-head"><h2>Read next</h2></div>
+    <div class="cards">{% for story in related %}{% include "culture/_story_card.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

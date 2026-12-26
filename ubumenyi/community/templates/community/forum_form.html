@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Start a discussion{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Start a discussion</h1>
+  <p>Be kind and respectful. Do not share phone numbers or other private details.</p>
+  <form method="post" class="form">
+    {% csrf_token %}{{ form }}
+    <div class="actions"><button class="button">Post</button><a href="{% url 'forum_list' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

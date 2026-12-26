@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Stories{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="section-head">
+    <h1>{% if active_tag %}Stories tagged {{ active_tag.name }}{% else %}Stories{% endif %}</h1>
+    <a class="button" href="{% url 'my_story_create' %}">Share a story</a>
+  </div>
+  <form class="filters" method="get">
+    <div><label for="q">Words</label><input type="search" id="q" name="q" value="{{ filters.q }}"></div>
+    <div><label for="category">Category</label>
+      <select id="category" name="category"><option value="">All</option>
+        {% for value, label in categories %}<option value="{{ value }}" {% if value == filters.category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></div>
+    <div><label for="country">Country</label>
+      <select id="country" name="country"><option value="">All</option>
+        {% for country in countries %}<option value="{{ country.slug }}" {% if country.slug == filters.country %}selected{% endif %}>{{ country.name }}</option>{% endfor %}
+      </select></div>
+    <div><label for="sort">Order</label>
+      <select id="sort" name="sort"><option value="">Newest first</option><option value="popular" {% if filters.sort == "popular" %}selected{% endif %}>Most liked first</option></select></div>
+    {% if filters.tag %}<input type="hidden" name="tag" value="{{ filters.tag }}">{% endif %}
+    <button class="button plain">Show</button>
+    <a href="{% url 'story_list' %}">Clear</a>
+  </form>
+  {% if page.object_list %}
+    <div class="cards">{% for story in page %}{% include "culture/_story_card.html" %}{% endfor %}</div>
+    {% include "culture/_pager.html" %}
+  {% else %}
+    <div class="empty"><p>No story matches. Clear the filters, or be the first to write about this.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

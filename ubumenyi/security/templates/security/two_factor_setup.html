@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Set up two-step login{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Set up two-step login</h1>
+  {% if user.is_staff %}<p class="note">Staff accounts must use two-step login. Set it up to continue.</p>{% endif %}
+  <p>After your password, the site asks for a code from your phone. Someone who steals your password still cannot get in.</p>
+  <ol>
+    <li>Install an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or Aegis.</li>
+    <li>In the app, add an account and scan this square.</li>
+  </ol>
+  <div class="qr" role="img" aria-label="QR code for your authenticator app">{{ qr|safe }}</div>
+  <p>Cannot scan? Type this key in the app: <code class="secret">{{ secret }}</code></p>
+  <form method="post" class="form">{% csrf_token %}{{ form }}<button class="button">Turn on two-step login</button></form>
+</div>
+{% endblock %}

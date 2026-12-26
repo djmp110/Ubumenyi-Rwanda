@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Live sessions{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Live sessions</h1>
+  <p>Learn together with teachers and elders.</p>
+  <ul class="rows">
+    {% for session in sessions %}
+      <li>
+        <a href="{{ session.get_absolute_url }}"><strong>{{ session.title }}</strong></a>
+        <div class="meta">{{ session.starts_at|date:"l j F Y, H:i" }}, with {{ session.host.username }}{% if session.pillar %}, {{ session.pillar.title }}{% endif %}</div>
+      </li>
+    {% empty %}
+      <li>No session is planned yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

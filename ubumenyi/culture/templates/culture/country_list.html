@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Countries and cultures{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Countries and cultures</h1>
+  <p class="narrow">Start with Rwanda and its neighbours, or choose any other country to read about its traditions.</p>
+  {% for label, items in regions %}
+    <section class="region">
+      <h2>{{ label }}</h2>
+      <ul>
+        {% for country in items %}
+          <li>
+            {% if country.picture %}<a href="{{ country.get_absolute_url }}" tabindex="-1" aria-hidden="true"><img class="country-picture" src="{{ country.picture.url }}" alt="" loading="lazy"></a>{% endif %}
+            <h3><a href="{{ country.get_absolute_url }}">{{ country.name }}</a></h3>
+            <p>{{ country.summary }}</p>
+            <p class="meta">{{ country.story_count }} stor{{ country.story_count|pluralize:"y,ies" }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% empty %}
+    <div class="empty"><p>No countries yet. A content administrator can add them in the admin portal.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

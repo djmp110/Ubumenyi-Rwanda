@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Saved stories{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Saved stories</h1>
+  {% if stories %}
+    <div class="cards">{% for story in stories %}{% include "culture/_story_card.html" %}{% endfor %}</div>
+  {% else %}
+    <div class="empty"><p>Nothing saved yet. Press "Save" on a story to keep it here.</p><p><a href="{% url 'story_list' %}">Browse stories</a></p></div>
+  {% endif %}
+</div>
+{% endblock %}

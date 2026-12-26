@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My notes{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>My notes</h1>
+  <ul class="rows">
+    {% for note in notes %}
+      <li>
+        <a href="{{ note.lesson.get_absolute_url }}#my-note"><strong>{{ note.lesson.title }}</strong></a>
+        <div class="meta">{{ note.lesson.course.title }}, {{ note.updated_at|date:"j M Y" }}</div>
+        {{ note.body|linebreaks }}
+      </li>
+    {% empty %}
+      <li>No notes yet. Write one at the bottom of any chapter.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

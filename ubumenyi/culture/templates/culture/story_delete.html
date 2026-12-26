@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete story{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Delete this story?</h1>
+  <p><strong>{{ story.title }}</strong> and its comments will be removed for good.</p>
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <button class="button">Delete story</button>
+    <a class="button plain" href="{% url 'story_detail' story.pk %}">Keep it</a>
+  </form>
+</div>
+{% endblock %}

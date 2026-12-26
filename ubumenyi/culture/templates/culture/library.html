@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Culture library{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Culture library</h1>
+  <p class="narrow">Pictures, short videos, sounds and books about Rwanda and its neighbours.</p>
+  <ul class="filter-links">
+    <li><a href="{% url 'library' %}" {% if not kind and not country %}aria-current="page"{% endif %}>Everything</a></li>
+    {% for value, label in kinds %}<li><a href="?kind={{ value }}" {% if kind == value %}aria-current="page"{% endif %}>{{ label }}s</a></li>{% endfor %}
+    {% for place in countries %}<li><a href="?country={{ place.slug }}" {% if country == place.slug %}aria-current="page"{% endif %}>{{ place.name }}</a></li>{% endfor %}
+  </ul>
+  {% if page.object_list %}
+    <div class="media-grid">{% for item in page %}{% include "culture/_media_card.html" %}{% endfor %}</div>
+    {% include "portal/manage/_pager.html" %}
+  {% else %}
+    <div class="empty"><p>Nothing here yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

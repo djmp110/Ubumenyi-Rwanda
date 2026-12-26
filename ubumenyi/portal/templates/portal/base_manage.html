@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block body_class %}area-admin{% endblock %}
+{% block area_name %} admin{% endblock %}
+{% block content %}
+<div class="wrap portal">
+  <nav class="side" aria-label="Admin portal">
+    <p class="side-name">{{ user.username }}<span>{% if user.is_superuser %}Owner{% elif perms.learn.publish_lesson %}Content admin{% else %}Teacher{% endif %}</span></p>
+    {% with page=request.resolver_match.url_name %}
+    <ul>
+      <li><a href="{% url 'manage_home' %}" {% if page == "manage_home" %}aria-current="page"{% endif %}>Overview</a></li>
+      {% if perms.learn.change_lesson %}<li><a href="{% url 'manage_chapters' %}" {% if "chapter" in page %}aria-current="page"{% endif %}>Chapters</a></li>{% endif %}
+      {% if perms.culture.change_mediaitem %}<li><a href="{% url 'manage_media' %}" {% if "media" in page %}aria-current="page"{% endif %}>Library</a></li>{% endif %}
+      {% if perms.learn.change_livesession %}<li><a href="{% url 'manage_sessions' %}" {% if "session" in page %}aria-current="page"{% endif %}>Live sessions</a></li>{% endif %}
+      {% if perms.culture.change_event %}<li><a href="{% url 'manage_events' %}" {% if "event" in page %}aria-current="page"{% endif %}>Events</a></li>{% endif %}
+      {% if perms.culture.change_country %}<li><a href="{% url 'manage_countries' %}" {% if "countr" in page %}aria-current="page"{% endif %}>Countries</a></li>{% endif %}
+      {% if perms.culture.change_proverb %}<li><a href="{% url 'manage_proverbs' %}" {% if "proverb" in page %}aria-current="page"{% endif %}>Proverbs</a></li>{% endif %}
+      {% if perms.community.change_report %}<li><a href="{% url 'manage_reports' %}" {% if "report" in page %}aria-current="page"{% endif %}>Reports</a></li>{% endif %}
+      {% if user.is_superuser %}
+        <li><a href="{% url 'manage_users' %}" {% if "user" in page %}aria-current="page"{% endif %}>Users and roles</a></li>
+        <li><a href="{% url 'manage_certificates' %}" {% if "certificate" in page %}aria-current="page"{% endif %}>Certificates</a></li>
+      {% endif %}
+      {% if perms.security.view_auditevent %}<li><a href="{% url 'manage_activity' %}" {% if page == "manage_activity" %}aria-current="page"{% endif %}>Activity record</a></li>{% endif %}
+      <li><a href="{% url 'account' %}">Account and security</a></li>
+      <li><a href="{% url 'home' %}">View the site</a></li>
+      {% if user.is_superuser %}<li><a href="{% url 'admin:index' %}">Advanced settings</a></li>{% endif %}
+    </ul>
+    {% endwith %}
+  </nav>
+  <div class="portal-main">{% block portal %}{% endblock %}</div>
+</div>
+{% endblock %}

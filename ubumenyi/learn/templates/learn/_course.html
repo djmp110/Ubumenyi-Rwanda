@@ -1,0 +1,10 @@
+<div class="course {{ course.subject }}">
+  <h3><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></h3>
+  <p>{{ course.description }}</p>
+  {% if user.is_authenticated and course.lesson_total %}
+    <progress value="{{ course.lesson_done }}" max="{{ course.lesson_total }}" aria-label="{{ course.lesson_done }} of {{ course.lesson_total }} lesson{{ course.lesson_total|pluralize }} completed">{{ course.lesson_done }} of {{ course.lesson_total }}</progress>
+    <p class="meta">{{ course.lesson_done }} of {{ course.lesson_total }} lesson{{ course.lesson_total|pluralize }} completed</p>
+  {% else %}
+    <p class="meta">{{ course.lesson_total }} lesson{{ course.lesson_total|pluralize }}</p>
+  {% endif %}
+</div>

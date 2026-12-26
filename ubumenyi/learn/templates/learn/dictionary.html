@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Word list{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Word list</h1>
+  <form class="filters" method="get">
+    <div><label for="q">Kinyarwanda or English</label><input type="search" id="q" name="q" value="{{ q }}"></div>
+    <button class="button">Search</button>
+  </form>
+  {% if phrases %}
+    <table class="words">
+      <thead><tr><th scope="col">Kinyarwanda</th><th scope="col">English</th><th scope="col">Lesson</th></tr></thead>
+      <tbody>
+        {% for phrase in phrases %}
+          <tr><td><span class="rw" lang="rw">{{ phrase.kinyarwanda }}</span></td><td>{{ phrase.english }}</td><td><a href="{{ phrase.lesson.get_absolute_url }}">{{ phrase.lesson.title }}</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty"><p>No word matches "{{ q }}".</p></div>
+  {% endif %}
+</div>
+{% endblock %}

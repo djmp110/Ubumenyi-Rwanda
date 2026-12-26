@@ -1,0 +1,29 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Chapters{% endblock %}
+{% block portal %}
+<div class="section-head"><h1>Chapters</h1><a class="button" href="{% url 'manage_chapter_new' %}">Write a chapter</a></div>
+<ul class="filter-links">
+  <li><a href="{% url 'manage_chapters' %}" {% if not status %}aria-current="page"{% endif %}>All</a></li>
+  {% for value, label in statuses %}<li><a href="?status={{ value }}" {% if status == value %}aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}
+</ul>
+<ul class="rows">
+  {% for lesson in page %}
+    <li>
+      <div><strong>{{ lesson.title }}</strong><div class="meta">{{ lesson.course.title }}{% if lesson.author %}, by {{ lesson.author.username }}{% endif %}</div></div>
+      <div class="actions">
+        <span class="status {{ lesson.status }}">{{ lesson.get_status_display }}</span>
+        <a class="button plain small" href="{{ lesson.get_absolute_url }}">View</a>
+        {% if lesson.status != "published" or perms.learn.publish_lesson %}<a class="button plain small" href="{% url 'manage_chapter_edit' lesson.pk %}">Edit</a>{% endif %}
+        {% if lesson.status == "draft" and not perms.learn.publish_lesson %}<form method="post" action="{% url 'manage_chapter_action' lesson.pk 'submit' %}">{% csrf_token %}<button class="button small">Send for review</button></form>{% endif %}
+        {% if perms.learn.publish_lesson %}
+          {% if lesson.status == "published" %}<form method="post" action="{% url 'manage_chapter_action' lesson.pk 'unpublish' %}">{% csrf_token %}<button class="button plain small">Take off the site</button></form>
+          {% else %}<form method="post" action="{% url 'manage_chapter_action' lesson.pk 'publish' %}">{% csrf_token %}<button class="button small">Publish</button></form>{% endif %}
+        {% endif %}
+      </div>
+    </li>
+  {% empty %}
+    <li>No chapters here.</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}

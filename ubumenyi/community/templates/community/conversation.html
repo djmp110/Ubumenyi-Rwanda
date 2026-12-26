@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ other.username }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <p><a href="{% url 'inbox' %}">All messages</a></p>
+  <div class="section-head">
+    <h1>{{ other.username }}</h1>
+    <form method="post" action="{% url 'block_toggle' other.pk %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+      <button class="button plain small">{% if i_blocked %}Unblock{% else %}Block{% endif %}</button>
+    </form>
+  </div>
+  <div class="chat">
+    {% for message in history %}
+      <div class="bubble {% if message.sender == user %}mine{% endif %}">
+        <p>{{ message.body }}</p>
+        <span class="meta">{% if message.sender == user %}You{% else %}{{ message.sender.username }}{% endif %}, {{ message.created_at|date:"j M, H:i" }}{% if message.sender != user %} <a href="{% url 'report_message' message.pk %}">Report</a>{% endif %}</span>
+      </div>
+    {% empty %}
+      <p class="muted">No messages yet. Say <span class="rw">Muraho</span>.</p>
+    {% endfor %}
+  </div>
+  {% if blocked %}
+    <p class="note">You cannot send messages to this member.</p>
+  {% else %}
+    <form method="post" class="form">
+      {% csrf_token %}{{ form }}
+      <button class="button">Send</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

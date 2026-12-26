@@ -1,0 +1,20 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Events{% endblock %}
+{% block portal %}
+<div class="section-head"><h1>Events</h1><a class="button" href="{% url 'manage_event_new' %}">Add an event</a></div>
+<ul class="rows">
+  {% for event in page %}
+    <li>
+      <div><strong>{{ event.title }}</strong><div class="meta">{{ event.starts_at|date:"j F Y" }}, {{ event.location }}, {{ event.people }} interested</div></div>
+      <div class="actions">
+        {% if event.is_hidden %}<span class="status draft">Hidden</span>{% endif %}
+        <a class="button plain small" href="{% url 'manage_event_edit' event.pk %}">Edit</a>
+        <form method="post" action="{% url 'manage_event_toggle' event.pk %}">{% csrf_token %}<button class="button plain small">{% if event.is_hidden %}Show{% else %}Hide{% endif %}</button></form>
+      </div>
+    </li>
+  {% empty %}
+    <li>No events yet.</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}

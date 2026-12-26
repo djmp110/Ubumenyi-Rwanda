@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body_class %}area-user{% endblock %}
+{% block content %}
+<div class="wrap portal">
+  <nav class="side" aria-label="My portal">
+    <p class="side-name">{{ user.username }}<span>User account</span></p>
+    {% with page=request.resolver_match.url_name %}
+    <ul>
+      <li><a href="{% url 'dashboard' %}" {% if page == "dashboard" %}aria-current="page"{% endif %}>Overview</a></li>
+      <li><a href="{% url 'my_progress' %}">Quiz results</a></li>
+      <li><a href="{% url 'note_list' %}">My notes</a></li>
+      <li><a href="{% url 'my_library' %}" {% if page == "my_library" %}aria-current="page"{% endif %}>My favourites</a></li>
+      <li><a href="{% url 'my_stories' %}" {% if page == "my_stories" %}aria-current="page"{% endif %}>My stories</a></li>
+      <li><a href="{% url 'saved_stories' %}">Saved stories</a></li>
+      <li><a href="{% url 'live_session_list' %}">Live sessions</a></li>
+      <li><a href="{% url 'forum_list' %}">Forum</a></li>
+      <li><a href="{% url 'offline_page' %}">Saved for offline</a></li>
+      <li><a href="{% url 'inbox' %}">Messages{% if unread_messages %} <span class="count">{{ unread_messages }}</span>{% endif %}</a></li>
+      <li><a href="{% url 'account' %}">Account and security</a></li>
+    </ul>
+    {% endwith %}
+  </nav>
+  <div class="portal-main">{% block portal %}{% endblock %}</div>
+</div>
+{% endblock %}

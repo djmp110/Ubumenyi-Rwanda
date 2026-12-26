@@ -1,0 +1,20 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Certificates{% endblock %}
+{% block portal %}
+<h1>Certificates</h1>
+<ul class="rows">
+  {% for certificate in page %}
+    <li>
+      <div><strong>{{ certificate.name }}</strong><div class="meta">{{ certificate.pillar.title }}, {{ certificate.code }}, account {{ certificate.user.username }}</div></div>
+      <div class="actions">
+        {% if certificate.revoked %}<span class="status draft">Cancelled</span>{% endif %}
+        <a class="button plain small" href="{% url 'certificate_verify' certificate.code %}">View</a>
+        <form method="post" action="{% url 'manage_certificate_toggle' certificate.pk %}">{% csrf_token %}<button class="button plain small">{% if certificate.revoked %}Restore{% else %}Cancel it{% endif %}</button></form>
+      </div>
+    </li>
+  {% empty %}
+    <li>No certificates yet.</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}

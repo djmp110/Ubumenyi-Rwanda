@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Search</h1>
+  <form class="filters" method="get">
+    <div><label for="q">What are you looking for?</label><input type="search" id="q" name="q" value="{{ q }}" autofocus></div>
+    <button class="button">Search</button>
+  </form>
+  {% if q %}
+    {% if not stories and not members and not phrases and not countries and not events and not chapters %}
+      <div class="empty"><p>Nothing found for "{{ q }}". Try one word, or check the spelling.</p></div>
+    {% endif %}
+    {% if phrases %}
+      <section class="section"><div class="section-head"><h2>Words</h2></div>
+        <ul class="rows">{% for phrase in phrases %}<li><span class="rw"><strong>{{ phrase.kinyarwanda }}</strong></span><span>{{ phrase.english }}</span><a href="{{ phrase.lesson.get_absolute_url }}">{{ phrase.lesson.title }}</a></li>{% endfor %}</ul>
+      </section>
+    {% endif %}
+    {% if chapters %}
+      <section class="section"><div class="section-head"><h2>Chapters</h2></div>
+        <ul class="rows">{% for chapter in chapters %}<li><a href="{{ chapter.get_absolute_url }}"><strong>{{ chapter.title }}</strong></a><span class="muted">{{ chapter.course.title }}</span></li>{% endfor %}</ul>
+      </section>
+    {% endif %}
+    {% if countries %}
+      <section class="section"><div class="section-head"><h2>Countries</h2></div>
+        <ul class="country-links">{% for country in countries %}<li><a href="{{ country.get_absolute_url }}">{{ country.name }}</a></li>{% endfor %}</ul>
+      </section>
+    {% endif %}
+    {% if stories %}
+      <section class="section"><div class="section-head"><h2>Stories</h2></div>
+        <div class="cards">{% for story in stories %}{% include "culture/_story_card.html" %}{% endfor %}</div>
+      </section>
+    {% endif %}
+    {% if members %}
+      <section class="section"><div class="section-head"><h2>Members</h2></div>
+        <ul class="rows">{% for member in members %}
+          <li><div class="person">{% include "culture/_avatar.html" with person=member %}
+            {% if member.cultural_profile %}<a href="{% url 'profile_detail' member.cultural_profile.pk %}">{{ member.username }}</a>{% else %}<a href="{% url 'member_stories' member.pk %}">{{ member.username }}</a>{% endif %}
+          </div></li>{% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+    {% if events %}
+      <section class="section"><div class="section-head"><h2>Events</h2></div>{% include "culture/_events.html" %}</section>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

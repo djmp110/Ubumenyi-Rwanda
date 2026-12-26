@@ -1,0 +1,61 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Admin overview{% endblock %}
+{% block portal %}
+<h1>{{ role }} overview</h1>
+<div class="stats">{% for label, number in tiles %}<div><strong>{{ number }}</strong>{{ label }}</div>{% endfor %}</div>
+
+<div class="actions">
+  {% if perms.learn.add_lesson %}<a class="button" href="{% url 'manage_chapter_new' %}">Write a chapter</a>{% endif %}
+  {% if perms.culture.add_mediaitem %}<a class="button plain" href="{% url 'manage_media_new' %}">Add a picture, video or book</a>{% endif %}
+  {% if perms.learn.add_livesession %}<a class="button plain" href="{% url 'manage_session_new' %}">Plan a live session</a>{% endif %}
+</div>
+
+{% if perms.learn.publish_lesson %}
+<section class="section">
+  <div class="section-head"><h2>Waiting for your review</h2></div>
+  <ul class="rows">
+    {% for lesson in waiting_chapters %}
+      <li><div><a href="{% url 'manage_chapter_edit' lesson.pk %}">{{ lesson.title }}</a><div class="meta">Chapter in {{ lesson.course.title }}{% if lesson.author %}, by {{ lesson.author.username }}{% endif %}</div></div>
+        <div class="actions">
+          <a class="button plain small" href="{{ lesson.get_absolute_url }}">Preview</a>
+          <form method="post" action="{% url 'manage_chapter_action' lesson.pk 'publish' %}">{% csrf_token %}<button class="button small">Publish</button></form>
+          <form method="post" action="{% url 'manage_chapter_action' lesson.pk 'send_back' %}">{% csrf_token %}<button class="button plain small">Send back</button></form>
+        </div></li>
+    {% endfor %}
+    {% for item in waiting_media %}
+      <li><div><a href="{% url 'manage_media_edit' item.pk %}">{{ item.title }}</a><div class="meta">{{ item.get_kind_display }} for the library{% if item.author %}, by {{ item.author.username }}{% endif %}</div></div>
+        <div class="actions">
+          <a class="button plain small" href="{{ item.get_absolute_url }}">Preview</a>
+          <form method="post" action="{% url 'manage_media_action' item.pk 'publish' %}">{% csrf_token %}<button class="button small">Publish</button></form>
+          <form method="post" action="{% url 'manage_media_action' item.pk 'send_back' %}">{% csrf_token %}<button class="button plain small">Send back</button></form>
+        </div></li>
+    {% endfor %}
+    {% if not waiting_chapters and not waiting_media %}<li>Nothing is waiting.</li>{% endif %}
+  </ul>
+  {% if open_reports %}<p><a class="button" href="{% url 'manage_reports' %}">{{ open_reports }} report{{ open_reports|pluralize }} to check</a></p>{% endif %}
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="section-head"><h2>Your drafts</h2><a href="{% url 'manage_chapters' %}">All chapters</a></div>
+  <ul class="rows">
+    {% for lesson in my_drafts %}<li><a href="{% url 'manage_chapter_edit' lesson.pk %}">{{ lesson.title }}</a><span class="meta">{{ lesson.course.title }}</span></li>
+    {% empty %}<li>No drafts.</li>{% endfor %}
+  </ul>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Coming live sessions</h2><a href="{% url 'manage_sessions' %}">All sessions</a></div>
+  <ul class="rows">
+    {% for session in sessions %}<li><a href="{% url 'manage_session_edit' session.pk %}">{{ session.title }}</a><span class="meta">{{ session.starts_at|date:"j F, H:i" }}</span></li>
+    {% empty %}<li>No session is planned.</li>{% endfor %}
+  </ul>
+</section>
+
+{% if events %}
+<section class="section">
+  <div class="section-head"><h2>Latest activity</h2><a href="{% url 'manage_activity' %}">All activity</a></div>
+  <ul class="rows">{% for event in events %}<li><span>{{ event.label }}{% if event.actor_name %} by {{ event.actor_name }}{% endif %}</span><span class="meta">{{ event.created_at|date:"j M, H:i" }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

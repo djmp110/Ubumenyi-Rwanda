@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ member.username }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="profile-head">
+    {% include "culture/_avatar.html" with person=member size="large" %}
+    <div>
+      <h1>{{ member.username }}</h1>
+      <p><strong>{{ profile.get_cultural_role_display }}</strong></p>
+      <p class="meta">{{ follower_count }} follower{{ follower_count|pluralize }}, following {{ following_count }}</p>
+    </div>
+  </div>
+
+  <div class="actions">
+    {% if user == member %}
+      <a class="button" href="{% url 'profile_update' profile.pk %}">Edit profile</a>
+      <a class="button plain" href="{% url 'account' %}">Account and security</a>
+      <a class="button plain" href="{% url 'profile_delete' profile.pk %}">Delete profile</a>
+    {% elif user.is_authenticated %}
+      <form method="post" action="{% url 'follow_toggle' member.pk %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <button class="button {% if is_following %}on{% endif %}">{% if is_following %}Following{% else %}Follow{% endif %}</button>
+      </form>
+      <a class="button plain" href="{% url 'conversation' member.pk %}">Send a message</a>
+      <form method="post" action="{% url 'block_toggle' member.pk %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <button class="button plain">{% if i_blocked %}Unblock{% else %}Block{% endif %}</button>
+      </form>
+      {% if perms.community.change_report %}<a class="button plain" href="{% url 'profile_update' profile.pk %}">Edit profile</a>{% endif %}
+    {% else %}
+      <a class="button" href="{% url 'login' %}?next={{ request.path }}">Log in to follow</a>
+    {% endif %}
+  </div>
+
+  {% if profile.bio %}<div class="story-body">{{ profile.bio|linebreaks }}</div>{% endif %}
+  <p>
+    {% if profile.country %}From <a href="{{ profile.country.get_absolute_url }}">{{ profile.country.name }}</a>.{% endif %}
+    {% if profile.region %}District or region: {{ profile.region }}.{% endif %}
+    {% if profile.language %}Speaks {{ profile.language }}.{% endif %}
+    {% if profile.joined_at %}Practising since {{ profile.joined_at|date:"F Y" }}.{% endif %}
+  </p>
+
+  {% if learner %}
+    <div class="stats">
+      <div><strong>{{ learner.points }}</strong>learning points</div>
+      <div><strong>{{ lessons_done }}</strong>lesson{{ lessons_done|pluralize }} completed</div>
+    </div>
+  {% endif %}
+
+  <section class="section">
+    <div class="section-head"><h2>Stories</h2><a href="{% url 'member_stories' member.pk %}">All stories by {{ member.username }}</a></div>
+    {% if stories %}
+      <div class="cards">{% for story in stories %}{% include "culture/_story_card.html" %}{% endfor %}</div>
+    {% else %}
+      <div class="empty"><p>No stories yet.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+"""Who may open each part of the admin portal."""
+from functools import wraps
+
+from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
+from django.urls import reverse
+
+
+def role_of(user):
+    if user.is_superuser:
+        return "Owner"
+    if user.has_perm("learn.publish_lesson"):
+        return "Content admin"
+    return "Teacher" if user.is_staff else "User"
+
+
+def staff_page(permission=None, owner_only=False):
+    """Staff only. With a permission, only staff whose role includes it."""
+    def decorator(view):
+        @wraps(view)
+        def wrapped(request, *args, **kwargs):
+            if not request.user.is_authenticated:
+                return redirect_to_login(request.get_full_path(), reverse("admin_login"))
+            allowed = (
+                request.user.is_staff
+                and (not owner_only or request.user.is_superuser)
+                and (not permission or request.user.has_perm(permission))
+            )
+            if not allowed:
+                raise PermissionDenied
+            return view(request, *args, **kwargs)
+        return wrapped
+    return decorator

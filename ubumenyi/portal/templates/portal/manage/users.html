@@ -1,0 +1,24 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Users and roles{% endblock %}
+{% block portal %}
+<h1>Users and roles</h1>
+<form class="filters">
+  <div><label for="q">Name or email</label><input type="search" id="q" name="q" value="{{ query }}"></div>
+  <button class="button plain">Search</button>
+</form>
+<ul class="rows">
+  {% for person in page %}
+    <li>
+      <div><strong>{{ person.username }}</strong><div class="meta">{{ person.email }}</div></div>
+      <div class="actions">
+        {% if not person.is_active %}<span class="status draft">Cannot sign in</span>{% endif %}
+        <span class="status">{% if person.is_superuser %}Owner{% else %}{% for group in person.groups.all %}{{ group.name }}{% empty %}User{% endfor %}{% endif %}</span>
+        <a class="button plain small" href="{% url 'manage_user' person.pk %}">Manage</a>
+      </div>
+    </li>
+  {% empty %}
+    <li>Nobody matches.</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}
