@@ -169,19 +169,6 @@ def my_progress(request):
 # The learner's own tools. Each view reads only the signed-in member's records.
 
 @login_required
-def dashboard(request):
-    stats = LearnerStats.objects.filter(user=request.user).first()
-    return render(request, "learn/dashboard.html", {
-        "pillars": pillar_rows(request.user),
-        "stats": stats,
-        "streak": stats.current_streak(timezone.localdate()) if stats else 0,
-        "notes": Note.objects.filter(user=request.user).select_related("lesson__course")[:5],
-        "sessions": request.user.live_sessions.filter(
-            is_cancelled=False, starts_at__gte=timezone.now())[:5],
-    })
-
-
-@login_required
 @require_POST
 def note_save(request, pk):
     lesson = get_object_or_404(_visible(request), pk=pk)
@@ -309,7 +296,7 @@ def manifest(request):
     return JsonResponse({
         "name": "Ubumenyi",
         "short_name": "Ubumenyi",
-        "description": "Learn Rwandan culture and Kinyarwanda.",
+        "description": "The culture of Rwanda and its neighbours, and the Kinyarwanda language.",
         "start_url": "/",
         "scope": "/",
         "display": "standalone",

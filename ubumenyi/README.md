@@ -1,12 +1,14 @@
 # Ubumenyi
 
-A place to learn about the cultures of Rwanda and Africa, and to learn Kinyarwanda.
+A culture platform about Rwanda and its neighbours (Burundi, Uganda, Tanzania, DR Congo and Kenya), where you can also learn Kinyarwanda.
 
 ## What is inside
 
-- **Four pillars:** Language, History, Arts and Music, Heritage and Environment.
-- **Learn:** chapters in English and Kinyarwanda with room for books, audio and video, quizzes, flashcards, a word list, your own notes, a progress dashboard and certificates that anyone can check.
+- **Culture first:** dance, drums, art, history, food, places and stories, with a page for each country.
+- **Culture library:** pictures, short videos, sounds and books.
+- **Learn:** chapters in four pillars (Language, History, Arts and Music, Heritage and Environment), a course about the neighbours, quizzes, flashcards, a word list, notes, progress and certificates that anyone can check.
 - **Community:** stories, comments, forum, live sessions, events, following, private messages, reports and blocking.
+- **Two portals:** one for users, one for teachers and administrators.
 - **Offline:** save a chapter and read it again without internet.
 - **Security:** see [SECURITY.md](SECURITY.md).
 
@@ -19,17 +21,82 @@ python -m venv venv
 venv\Scripts\activate            (Windows)
 source venv/bin/activate         (Mac or Linux)
 
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python manage.py migrate
+python manage.py seed_content
 python manage.py createsuperuser
-python manage.py seed_content --author YOUR_USERNAME
 python manage.py runserver
 ```
 
 Then open http://127.0.0.1:8000/
 
-- `createsuperuser` makes your admin account. Skip it if you already have one.
-- `seed_content` adds the pillars, chapters, words, proverbs, countries and events. With `--author` it also adds three sample stories.
+- `seed_content` adds the chapters, words, proverbs, countries, events and the library with its pictures, videos, sounds and books.
+- `createsuperuser` makes the owner account. Skip it if you already have one.
+
+## See every feature with examples
+
+```
+python manage.py seed_demo
+```
+
+This makes four example accounts with example stories, comments, messages, a forum topic, a live session, a certificate, and work waiting for review. **It prints the passwords once, so copy them.**
+
+| Account | Who it is | Sign in at |
+|---|---|---|
+| `demo_learner` | a user | /login/ |
+| `demo_friend` | a second user | /login/ |
+| `demo_teacher` | a teacher | /manage/login/ |
+| `demo_admin` | a content admin | /manage/login/ |
+
+To remove them and everything they made: `python manage.py seed_demo --remove`. The command works only on your own computer, not on a live site.
+
+## The two portals
+
+| | User portal | Admin portal |
+|---|---|---|
+| Who | Everyone who makes an account | Teachers, content admins and the owner |
+| Sign in | http://127.0.0.1:8000/login/ | http://127.0.0.1:8000/manage/login/ |
+| Lands on | /my/ | /manage/ |
+
+A user who opens the admin portal is refused. A new account is always a user. Only the owner can make someone a teacher or content admin.
+
+| What you can do | User | Teacher | Content admin | Owner |
+|---|:-:|:-:|:-:|:-:|
+| Read, watch, take quizzes, keep notes and favourites | yes | yes | yes | yes |
+| Share stories, comment, use the forum, send messages | yes | yes | yes | yes |
+| Write chapters, words and quiz questions | | own drafts | all | all |
+| Add pictures, videos, sounds and books to the library | | own drafts | all | all |
+| Run live sessions | | own | all | all |
+| Publish or send back work | | | yes | yes |
+| Manage all events, countries and proverbs, handle reports | | | yes | yes |
+| Activity record | | | yes | yes |
+| Users and roles, block a user, certificates | | | | yes |
+
+The owner is your superuser account. Keep the number of owners small.
+
+### Make a teacher or content admin
+
+1. The person makes a normal account.
+2. Sign in to the admin portal as the owner and open **Users and roles**.
+3. Press **Manage** next to the name, choose the role, type your password and press **Change role**.
+
+### How a chapter gets published
+
+1. A teacher writes it: **Chapters**, then **New chapter**. It is a draft.
+2. The teacher presses **Send for review**.
+3. A content admin sees it on the overview and presses **Publish** or **Send back**.
+
+Library uploads work the same way.
+
+Upload limits: photo 10 MB, video 100 MB, audio 20 MB, book (PDF) 25 MB.
+
+Courses and pillars are changed in **Advanced settings** (the link is in the owner's menu).
+
+## Sample pictures, videos, sounds and books
+
+They are in `culture/seed_media/` and were made for this project: the pictures are **drawings**, the videos are short **animations** and the sounds are **made by computer**. They are not real photos or recordings.
+
+Replace them with real ones in the admin portal: **Library**, or the **Picture** box of a chapter or country. Use only your own files, or files you have permission to use. Ask people before you publish their face or voice.
 
 ## Keep the data from your old project
 
@@ -37,47 +104,20 @@ Do not delete your old folder. It is your backup.
 
 1. Put this new folder next to the old one.
 2. Look in your **old** `culture/migrations`, `community/migrations` and `learn/migrations` folders. If one has a file that is not in the new folder, stop and send it to me first.
-3. Copy `db.sqlite3` and the `media` folder from the old folder into this one.
-4. Run `pip install -r requirements.txt`, then `python manage.py migrate`, then `python manage.py seed_content`.
+3. Copy `db.sqlite3` and the `media` folder (if you have one) from the old folder into this one.
+4. In this folder run `python -m pip install -r requirements.txt`, then `python manage.py migrate`, then `python manage.py seed_content`.
 
-Your users, passwords, profiles, stories and progress stay.
+Your users, passwords, profiles, stories and progress stay. `seed_content` adds what is missing and does not replace your own text or pictures.
 
 ## Admin accounts need a second step
 
-Every admin and teacher account needs an **authenticator app** on a phone (for example Google Authenticator, Microsoft Authenticator or Aegis). The first time you log in, the site shows a square code to scan.
+Every teacher, content admin and owner needs an **authenticator app** on a phone (for example Google Authenticator, Microsoft Authenticator or Aegis). The first time you sign in, the site shows a square code to scan.
 
 - Save the **recovery codes** it gives you. Each one works once if you lose your phone.
 - Lost both? On the server run `python manage.py reset_two_factor USERNAME`.
 - You are logged out after 30 minutes without activity.
 
-Members can turn the second step on too, from **Account**.
-
-## Roles
-
-Log in as the superuser, open **Manage site**, then **Users**. Tick the members, choose an action, press **Go**.
-
-| Role | Can do | Cannot do |
-|---|---|---|
-| Teacher | Write chapters as drafts, add words and quiz questions, run their own live sessions | Publish, change a published chapter, manage users, moderate |
-| Content admin | Review and publish chapters, handle reports, moderate comments and the forum | Manage users |
-| Superuser | Everything | |
-
-Keep the number of superusers small.
-
-## Add and publish content
-
-| To do this | Go to (in **Manage site**) |
-|---|---|
-| Write a chapter, add Kinyarwanda text, a book, audio or video | Lessons |
-| Publish a chapter a teacher wrote | Lessons: change **status** to *Published* |
-| Add quiz questions or words | Lessons, open one |
-| Plan a live session | Live sessions |
-| Handle a report | Reports: select it, then *Hide* or *Dismiss* |
-| Stop a member from logging in (superuser only) | Users: open the member, untick *Active* |
-| Cancel a certificate (superuser only) | Certificates |
-| See who did what | Audit events |
-
-Upload limits: photo 10 MB, video 100 MB, audio 20 MB, book (PDF) 25 MB.
+Users can turn the second step on too, from **Account**.
 
 ## Emails
 
@@ -103,7 +143,7 @@ Set these on your web server:
 | `DJANGO_SECRET_KEY` | a new long random text (your old key was shared, so do not use it) |
 | `DJANGO_ALLOWED_HOSTS` | your web address, for example `ubumenyi.rw,www.ubumenyi.rw` |
 | `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_USER`, `DJANGO_EMAIL_PASSWORD`, `DJANGO_EMAIL_FROM` | from your email service |
-| `DJANGO_ADMIN_URL` | a secret admin address, for example `site-office/` |
+| `DJANGO_ADMIN_URL` | a secret address for Advanced settings, for example `site-office/` |
 | `DJANGO_TRUSTED_PROXIES` | the number of proxies in front of Django, usually `1`. Wrong values break the login limit |
 | `DJANGO_BACKUP_DIR` | a folder outside the project |
 | `DJANGO_SECURITY_LOG` | `INFO` to print every security event |
@@ -122,6 +162,7 @@ Then:
 4. Limit the size of one upload to about 110 MB.
 5. Use HTTPS. The site sends visitors to HTTPS by itself.
 6. Run `python manage.py check --deploy`. Two warnings about HSTS are expected until you are sure every subdomain uses HTTPS.
+7. Do not put the demo accounts on a live site. If you copy your database there, run `python manage.py seed_demo --remove` on your computer first.
 
 ## Run the tests
 
@@ -129,18 +170,20 @@ Then:
 python manage.py test
 ```
 
-## Check the words
+## Check the words and facts
 
-I am not a Kinyarwanda speaker. Please ask a teacher or an elder to check the Kinyarwanda words and titles, and the history and culture chapters, before you share the site. The Kinyarwanda text of the new chapters is still empty, for you or a teacher to write.
+I am not a Kinyarwanda speaker. Please ask a teacher or an elder to check the Kinyarwanda words and titles, and the history and culture chapters, before you share the site. Ask someone who knows the neighbouring countries to check that course too. The Kinyarwanda text of the new chapters is still empty, for you or a teacher to write.
 
 ## Where things are
 
 | Folder or file | What it holds |
 |---|---|
-| `security/` | login protection, two-step login, uploads, audit record, privacy, backup |
+| `portal/` | the user portal and the admin portal |
 | `learn/` | pillars, chapters, quizzes, notes, certificates, live sessions, offline |
+| `culture/` | library, countries, events, stories, proverbs, profiles |
+| `culture/seed_media/` | the sample pictures, videos, sounds and books |
 | `community/` | likes, comments, forum, messages, reports, blocking |
-| `culture/` | profiles, stories, countries, events, proverbs |
+| `security/` | login protection, two-step login, uploads, audit record, privacy, backup |
 | `static/` | colours, layout, fonts and scripts |
 
 Your report names a project `ubumenyi_culture` with one app called `core`. This project keeps your own structure, so update that part of the report.

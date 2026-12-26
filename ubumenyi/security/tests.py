@@ -124,6 +124,15 @@ class SignUpTests(TestCase):
         try_login(self.client)
         self.assertTrue(logged_in(self.client))
 
+    def test_a_new_user_signs_in_to_their_own_portal(self):
+        self.client.post(reverse("signup"), self.data())
+        self.client.post(self.link())
+        response = self.client.post(
+            reverse("login"), {"username": "keza", "password": PASSWORD}, follow=True)
+        self.assertEqual(response.redirect_chain[-1][0], reverse("dashboard"))
+        self.assertContains(response, "User account")
+        self.assertEqual(self.client.get(reverse("manage_home")).status_code, 403)
+
     def test_an_old_link_cannot_bring_back_a_blocked_account(self):
         self.client.post(reverse("signup"), self.data())
         link = self.link()
@@ -176,7 +185,7 @@ class TwoFactorTests(TestCase):
         enable_two_factor(self.user)
         try_login(self.client)
         response = self.client.get(reverse("dashboard"))
-        self.assertRedirects(response, reverse("two_factor_verify") + "?next=/dashboard/",
+        self.assertRedirects(response, reverse("two_factor_verify") + "?next=/my/",
                              fetch_redirect_response=False)
 
     def test_the_right_code_opens_it(self):
@@ -235,7 +244,7 @@ class TwoFactorTests(TestCase):
 
     def test_staff_must_set_it_up_before_doing_anything(self):
         self.client.force_login(make_user("boss", is_staff=True, is_superuser=True))
-        for path in ("/admin/", "/", "/dashboard/"):
+        for path in ("/admin/", "/", "/my/", "/manage/"):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 302, path)
             self.assertTrue(response["Location"].startswith(reverse("two_factor_setup")), path)
@@ -266,7 +275,7 @@ class SessionAndHeaderTests(TestCase):
 
     def test_signed_in_pages_are_not_kept_by_the_browser(self):
         self.client.force_login(make_user())
-        self.assertIn("no-store", self.client.get("/dashboard/")["Cache-Control"])
+        self.assertIn("no-store", self.client.get("/my/")["Cache-Control"])
 
     def test_security_headers_are_sent(self):
         response = self.client.get("/")
@@ -281,8 +290,10 @@ class SessionAndHeaderTests(TestCase):
     def test_pages_need_no_inline_code_that_the_policy_would_block(self):
         call_command("seed_content", verbosity=0)
         self.client.force_login(make_user())
-        for path in ("/", "/learn/", "/dashboard/", "/account/", "/forum/"):
-            html = self.client.get(path).content.decode()
+        for path in ("/", "/learn/", "/my/", "/my/library/", "/my/stories/", "/library/", "/account/", "/forum/"):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200, path)
+            html = response.content.decode()
             self.assertIsNone(re.search(r"<script(?![^>]*(src=|application/json))", html), path)
             self.assertNotRegex(html, r"<[^>]+\sstyle=", path)
             self.assertNotRegex(html, r"<[^>]+\son[a-z]+=", path)

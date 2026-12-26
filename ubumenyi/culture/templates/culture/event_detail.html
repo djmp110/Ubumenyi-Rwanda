@@ -4,6 +4,7 @@
 <div class="wrap narrow">
   <h1>{{ event.title }}</h1>
   <p><strong>{{ event.starts_at|date:"l j F Y, H:i" }}</strong><br>{{ event.location }}{% if event.country %}, <a href="{{ event.country.get_absolute_url }}">{{ event.country.name }}</a>{% endif %}</p>
+  {% if event.picture %}<img class="story-media" src="{{ event.picture.url }}" alt="">{% endif %}
   {% if is_past %}<p class="muted">This event has passed.</p>{% endif %}
   <div class="story-body">{{ event.description|linebreaks }}</div>
   <p class="meta">{{ interest_count }} member{{ interest_count|pluralize }} interested{% if event.created_by %}. Added by {{ event.created_by.username }}{% endif %}.</p>

@@ -6,6 +6,8 @@ from django.utils import timezone
 
 from security.uploads import random_name, validate_audio, validate_pdf, validate_video
 
+PICTURE_TYPES = ["jpg", "jpeg", "png", "webp"]
+
 
 def chapter_file(instance, filename):
     return random_name("chapters", filename)
@@ -26,6 +28,9 @@ class Pillar(models.Model):
     slug = models.SlugField(max_length=110, unique=True)
     description = models.CharField(max_length=300, blank=True)
     order = models.PositiveIntegerField(default=0)
+    picture = models.ImageField(
+        upload_to=chapter_file, blank=True,
+        validators=[FileExtensionValidator(PICTURE_TYPES)])
 
     class Meta:
         ordering = ["order", "pk"]
@@ -86,6 +91,12 @@ class Lesson(models.Model):
     title_rw = models.CharField("title in Kinyarwanda", max_length=100, blank=True)
     body = models.TextField("text in English", blank=True)
     body_rw = models.TextField("text in Kinyarwanda", blank=True)
+    picture = models.ImageField(
+        upload_to=chapter_file, blank=True,
+        validators=[FileExtensionValidator(PICTURE_TYPES)])
+    country = models.ForeignKey(
+        "culture.Country", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="chapters")
     book = models.FileField(
         upload_to=chapter_file, blank=True, help_text="A PDF, up to 25 MB.",
         validators=[FileExtensionValidator(["pdf"]), validate_pdf])

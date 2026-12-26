@@ -12,6 +12,7 @@
   <main class="wrap">
     <p class="note">Saved copy for offline reading. <a href="/offline/">All saved chapters</a></p>
     <h1>{{ lesson.title }}</h1>
+    {% if lesson.picture %}<img class="chapter-picture" src="{{ lesson.picture.url }}" alt="">{% endif %}
     {% if lesson.intro %}{{ lesson.intro|linebreaks }}{% endif %}
     {% if lesson.body %}<div class="story-body">{{ lesson.body|linebreaks }}</div>{% endif %}
     {% if lesson.body_rw %}<h2 lang="rw">{{ lesson.title_rw|default:"Ikinyarwanda" }}</h2><div class="story-body" lang="rw">{{ lesson.body_rw|linebreaks }}</div>{% endif %}

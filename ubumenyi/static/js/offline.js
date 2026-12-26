@@ -30,11 +30,12 @@
           if (!response.ok) throw new Error("not saved");
           return cache.put(page, response);
         }).then(function () {
-          var audio = button.dataset.audio;
-          if (!audio) return null;
-          return fetch(audio, { credentials: "omit" }).then(function (response) {
-            if (response.ok) return cache.put(audio, response);
-          });
+          var files = [button.dataset.audio, button.dataset.picture].filter(Boolean);
+          return Promise.all(files.map(function (file) {
+            return fetch(file, { credentials: "omit" }).then(function (response) {
+              if (response.ok) return cache.put(file, response);
+            });
+          }));
         });
       }).then(function () {
         status.textContent = "Saved. You can read this chapter without internet. " +

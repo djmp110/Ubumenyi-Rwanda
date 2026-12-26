@@ -2,15 +2,15 @@
 
 This page lists how the site protects learners and administrators. You can use it in your project report.
 
-**Test result:** `python manage.py test` runs 146 automated tests, and all pass (26 December 2026, Django 6.1.4, SQLite).
+**Test result:** `python manage.py test` runs 212 automated tests, and all pass (26 December 2026, Django 6.1.4, SQLite).
 
 ## Section 4.4 of the report
 
 | Requirement | How it is done | Tests that prove it |
 |---|---|---|
 | Django authentication and safe password handling | Passwords are stored with Argon2. At least 10 characters, and common passwords are refused | `security` SignUpTests |
-| Private dashboards and records only for the right person | Every page reads only the logged-in person's records | `learn` NoteTests, `community` MessageTests, `security` PrivacyTests |
-| Only authorised admins publish or change content | Roles: teachers write drafts, content admins publish. Drafts are hidden everywhere | `security` RoleTests, ModerationRightsTests, `learn` DraftTests |
+| Private dashboards and records only for the right person | Every page reads only the logged-in person's records. Users and admins have separate portals | `learn` NoteTests, `community` MessageTests, `security` PrivacyTests, `portal` TwoPortalTests |
+| Only authorised admins publish or change content | Roles: teachers write drafts, content admins publish, only the owner changes roles. Drafts are hidden everywhere | `security` RoleTests, ModerationRightsTests, `learn` DraftTests, `portal` TeacherChapterTests, EditorTests, OwnerTests, LibraryTests |
 | Check forms and use CSRF protection | Django forms check every input; every change needs a CSRF token | `security` CsrfTests, UploadTests, `learn` LiveSessionTests |
 | Test registration, login, chapters, quizzes, notes, progress | Automated tests | `security` SignUpTests and LoginProtectionTests, `learn` PillarTests, QuizPageTests, NoteTests, DashboardAndCertificateTests |
 | Test mobile layouts and offline use | Checked in a real browser at 360 pixels wide, and with the server switched off | `learn` OfflineTests, plus the manual check |
@@ -30,8 +30,11 @@ This page lists how the site protects learners and administrators. You can use i
 
 - Two-step login is **required** for every staff account.
 - Automatic logout after 30 minutes without activity.
+- A separate sign-in page at `/manage/login/`. It refuses normal users, and every admin page checks the role again.
+- A teacher sees and changes only their own drafts, library uploads and live sessions.
+- Changing a role, blocking a user or resetting a second step needs the owner and the owner's password again.
 - The admin login has the same limit on wrong passwords.
-- The admin address can be changed with `DJANGO_ADMIN_URL`.
+- The address of the advanced settings can be changed with `DJANGO_ADMIN_URL`.
 - Teachers cannot publish, moderate or manage users.
 - An audit record of logins and important actions. It cannot be edited in the admin.
 
@@ -55,3 +58,4 @@ No website is completely secure. These are the known limits:
 6. There is no virus scanner for uploads. Only staff can upload books and audio.
 7. The blockchain certificates in your report are only planned, not built.
 8. No outside expert has tested the site. Ask for that before it holds many people's data.
+9. The example accounts from `seed_demo` are for your own computer. The command refuses to run when debugging is off.

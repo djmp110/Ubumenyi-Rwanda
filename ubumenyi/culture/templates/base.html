@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Culture and Kinyarwanda{% endblock %} | Ubumenyi</title>
+  <title>{% block title %}Culture of Rwanda and its neighbours{% endblock %} | Ubumenyi</title>
   <link rel="icon" href="{% static 'img/favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
@@ -12,20 +12,21 @@
   <meta name="theme-color" content="#000000">
   <link rel="apple-touch-icon" href="{% static 'img/icon-192.png' %}">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <a class="skip" href="#main">Skip to content</a>
   <div class="band" aria-hidden="true"></div>
   <header class="site-head">
     <div class="wrap head-row">
-      <a class="brand" href="{% url 'home' %}">Ubumenyi</a>
+      <a class="brand" href="{% url 'home' %}">Ubumenyi{% block area_name %}{% endblock %}</a>
       {% if not request.two_factor_pending %}<button type="button" class="menu-button button plain small" aria-controls="menu" aria-expanded="false">Menu</button>
       <nav class="menu" id="menu" aria-label="Main">
         <ul>
           <li><a href="{% url 'learn_home' %}">Learn</a></li>
+          <li><a href="{% url 'library' %}">Library</a></li>
           <li><a href="{% url 'story_list' %}">Stories</a></li>
           <li><a href="{% url 'forum_list' %}">Forum</a></li>
           <li><a href="{% url 'live_session_list' %}">Live sessions</a></li>
-          <li><a href="{% url 'country_list' %}">Africa</a></li>
+          <li><a href="{% url 'country_list' %}">Countries</a></li>
           <li><a href="{% url 'event_list' %}">Events</a></li>
           <li><a href="{% url 'member_list' %}">Members</a></li>
         </ul>
@@ -34,11 +35,10 @@
         </form>
         <ul>
           {% if user.is_authenticated %}
-            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            {% if user.is_staff %}<li><a href="{% url 'manage_home' %}">Admin portal</a></li>{% else %}<li><a href="{% url 'dashboard' %}">My portal</a></li>{% endif %}
             <li><a href="{% url 'notification_list' %}">Notifications{% if unread_notifications %} <span class="count">{{ unread_notifications }}</span>{% endif %}</a></li>
             <li><a href="{% url 'inbox' %}">Messages{% if unread_messages %} <span class="count">{{ unread_messages }}</span>{% endif %}</a></li>
             <li><a href="{% url 'account' %}">Account</a></li>
-            {% if user.is_staff %}<li><a href="{% url 'admin:index' %}">Manage site</a></li>{% endif %}
             <li>
               <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linklike">Log out</button></form>
             </li>
@@ -76,6 +76,7 @@
         <li><a href="{% url 'certificate_check' %}">Check a certificate</a></li>
         <li><a href="{% url 'offline_page' %}">Saved chapters</a></li>
         <li><a href="{% url 'privacy' %}">Privacy</a></li>
+        {% if not user.is_authenticated %}<li><a href="{% url 'admin_login' %}">Teachers and administrators</a></li>{% endif %}
       </ul>
     </div>
   </footer>

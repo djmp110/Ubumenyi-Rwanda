@@ -37,6 +37,22 @@ def _refuse():
     raise ValidationError("This file is not what its name says it is.")
 
 
+def validate_picture(file):
+    if not _is_new(file):
+        return
+    _check_size(file, "image")
+    _start(file)
+    try:
+        image = Image.open(file)
+        ok = image.format in ("JPEG", "PNG", "WEBP") and image.width * image.height <= MAX_PIXELS
+        image.verify()
+    except Exception:  # Pillow raises many kinds of error for a damaged file
+        ok = False
+    file.seek(0)
+    if not ok:
+        _refuse()
+
+
 def validate_video(file):
     if not _is_new(file):
         return

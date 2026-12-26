@@ -1,26 +1,19 @@
 from django.contrib import admin
 
-from culture.models import CulturalStory
-from security import audit
-
+from . import moderation
 from .models import Comment, ForumReply, ForumTopic, Message, Report
 
 
 @admin.action(description="Hide what was reported", permissions=["change"])
 def hide_reported_content(modeladmin, request, queryset):
     for report in queryset:
-        for model, pk in ((CulturalStory, report.story_id), (Comment, report.comment_id),
-                          (ForumTopic, report.topic_id), (ForumReply, report.reply_id),
-                          (Message, report.message_id)):
-            if pk:
-                model.objects.filter(pk=pk).update(is_hidden=True)
-                audit.log(request, "content_hidden", f"{model._meta.verbose_name} {pk}")
-    queryset.update(resolved=True)
+        moderation.hide(request, report)
 
 
 @admin.action(description="Dismiss: nothing is wrong", permissions=["change"])
 def dismiss_reports(modeladmin, request, queryset):
-    queryset.update(resolved=True)
+    for report in queryset:
+        moderation.dismiss(report)
 
 
 @admin.register(Report)

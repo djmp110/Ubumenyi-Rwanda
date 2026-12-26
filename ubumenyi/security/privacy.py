@@ -38,6 +38,8 @@ def export(user):
         "liked_stories": _rows(user.likes.all(), "story__title", "created_at"),
         "saved_stories": _rows(user.bookmarks.all(), "story__title", "created_at"),
         "notes": _rows(user.notes.all(), "lesson__title", "body", "updated_at"),
+        "saved_from_library": _rows(user.saved_items.all(), "item__title", "created_at"),
+        "library_uploads": _rows(user.uploads.all(), "title", "kind", "created_at"),
         "lesson_results": _rows(user.lesson_progress.all(), "lesson__title", "best_correct",
                                 "total", "completed_at"),
         "points": stats.points if stats else 0,

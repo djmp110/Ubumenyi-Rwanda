@@ -1,16 +1,32 @@
 from datetime import date, datetime, time, timedelta
 
+from django.conf import settings
 from django.contrib.auth.models import User
+from django.core.files import File
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from culture.models import Country, CulturalStory, Event, Proverb, Tag
+from culture.models import Country, CulturalStory, Event, MediaItem, Proverb, Tag
 from learn import starter_chapters as chapters
 from learn import starter_content as content
+from learn import starter_culture as culture
 from learn.models import Course, Lesson, Phrase, Pillar, Question
+
+
+SAMPLES = settings.BASE_DIR / "culture" / "seed_media"
+
+
+def attach(thing, field, kind, name):
+    """Copy a sample file into an empty field. A file you chose yourself stays."""
+    if getattr(thing, field):
+        return False
+    folder, ending = culture.FOLDERS[kind]
+    with open(SAMPLES / folder / f"{name}.{ending}", "rb") as source:
+        getattr(thing, field).save(f"{name}.{ending}", File(source), save=False)
+    return True
 
 
 def last_saturday(year, month):
@@ -55,8 +71,11 @@ class Command(BaseCommand):
         self.load_proverbs()
         self.load_courses()
         self.load_pillars()
+        self.load_neighbours()
         call_command("setup_roles", verbosity=0)
         self.load_events()
+        self.load_pictures()
+        self.load_library()
         if author:
             self.load_stories(author)
         if options["verbosity"]:
@@ -158,6 +177,63 @@ class Command(BaseCommand):
                 if created:
                     self.add_questions(lesson, questions)
 
+    def load_neighbours(self):
+        """A course about the countries around Rwanda. It belongs to no pillar."""
+        slug, title, description = culture.NEIGHBOURS_COURSE
+        course, _ = Course.objects.get_or_create(slug=slug, defaults={
+            "title": title, "description": description, "subject": "culture",
+            "order": Course.objects.count() + 1,
+        })
+        for number, (country, name, intro, body, sources, questions) in \
+                enumerate(culture.NEIGHBOURS, 1):
+            lesson, created = Lesson.objects.get_or_create(course=course, slug=country, defaults={
+                "title": name, "order": number, "intro": intro, "body": body,
+                "sources": sources, "status": "published",
+                "country": Country.objects.filter(slug=country).first(),
+            })
+            if created:
+                self.add_questions(lesson, questions)
+
+    def load_pictures(self):
+        """Pictures, videos, sounds and books for pillars, chapters, countries and events."""
+        for slug, name in culture.PILLAR_PICTURES.items():
+            for pillar in Pillar.objects.filter(slug=slug):
+                if attach(pillar, "picture", "picture", name):
+                    pillar.save(update_fields=["picture"])
+        rwanda = Country.objects.filter(slug="rwanda").first()
+        for (course, slug), files in culture.CHAPTER_FILES.items():
+            for lesson in Lesson.objects.filter(course__slug=course, slug=slug):
+                added = [kind for kind, name in files.items() if attach(lesson, kind, kind, name)]
+                about_rwanda = course.endswith("of-rwanda") and course != "neighbours-of-rwanda"
+                if about_rwanda and not lesson.country:
+                    lesson.country = rwanda
+                    added.append("country")
+                if added:
+                    lesson.save(update_fields=added)
+        for slug, name in culture.COUNTRY_PICTURES.items():
+            for country in Country.objects.filter(slug=slug):
+                if attach(country, "picture", "picture", name):
+                    country.save(update_fields=["picture"])
+        for start, name in culture.EVENT_PICTURES.items():
+            for event in Event.objects.filter(title__startswith=start, created_by=None):
+                if attach(event, "picture", "picture", name):
+                    event.save(update_fields=["picture"])
+
+    def load_library(self):
+        countries = {c.slug: c for c in Country.objects.all()}
+        pillars = {p.slug: p for p in Pillar.objects.all()}
+        for kind, name, cover, title, country, pillar, description in culture.LIBRARY:
+            if MediaItem.objects.filter(title=title).exists():
+                continue
+            item = MediaItem(
+                kind=kind, title=title, description=description, country=countries.get(country),
+                pillar=pillars.get(pillar), credit=culture.CREDITS[kind], status="published",
+                published_at=timezone.now())
+            attach(item, "file", kind, name)
+            if cover:
+                attach(item, "cover", "picture", cover)
+            item.save()
+
     def load_events(self):
         today = timezone.localdate()
         rwanda = Country.objects.filter(slug="rwanda").first()
@@ -168,6 +244,11 @@ class Command(BaseCommand):
             ("Umuganura: national harvest day",
              next_date(today, lambda year, month: first_friday_of_august(year), 12), time(10, 0),
              "Across Rwanda", rwanda, "Giving thanks for the harvest and sharing it."),
+            ("Kwibuka: remembering the genocide against the Tutsi",
+             next_date(today, lambda year, month: date(year, 4, 7), 12), time(9, 0),
+             "Across Rwanda and around the world", rwanda,
+             "The national week of mourning begins. Rwandans remember the people who were killed "
+             "and support survivors."),
             ("International Mother Language Day",
              next_date(today, lambda year, month: date(year, 2, 21), 12), time(10, 0),
              "Worldwide", None,

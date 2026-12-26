@@ -1,34 +1,55 @@
 {% extends "base.html" %}
+{% block title %}The culture of Rwanda and its neighbours{% endblock %}
 {% block content %}
 <div class="wrap">
-  <div class="hero">
+  <div class="hero home-watch">
     <div>
-      <h1 class="rw" lang="rw">{{ greeting.word }}</h1>
-      <p class="meaning">{{ greeting.meaning }} in Kinyarwanda</p>
-      <p class="muted">{{ greeting.note }}</p>
-      <p class="lead">Learn Kinyarwanda and discover the cultures of Rwanda and Africa, told by the people who live them.</p>
+      <h1>The culture of Rwanda and its neighbours</h1>
+      <p class="lead">Dance, drums, art, history, food and stories from Rwanda, Burundi, Uganda, Tanzania, DR Congo and Kenya.</p>
       <div class="actions">
-        <a class="button" href="{% url 'learn_home' %}">Start learning</a>
-        <a class="button plain" href="{% url 'my_story_create' %}">Share a story</a>
+        <a class="button" href="{% url 'library' %}">Watch, look and read</a>
+        <a class="button plain" href="{% url 'learn_home' %}">Start learning</a>
       </div>
     </div>
-    {% if card_phrases %}
-      <div class="board">
-        <div class="word-card" id="word-card">
-          <div>
-            <p class="muted">Do you know this one?</p>
-            <p class="word rw" lang="rw">{{ card_phrases.0.kinyarwanda }}</p>
-            <p class="answer" aria-live="polite">{{ card_phrases.0.english }}</p>
-          </div>
-          <div class="actions">
-            <button type="button" class="button" data-show hidden>Show meaning</button>
-            <button type="button" class="button plain" data-next hidden>Next word</button>
-          </div>
-        </div>
-      </div>
-      {{ card_phrases|json_script:"card-phrases" }}
+    {% if featured %}
+      <figure class="featured">
+        <video controls preload="metadata" src="{{ featured.file.url }}" {% if featured.cover %}poster="{{ featured.cover.url }}"{% endif %}></video>
+        <figcaption><a href="{{ featured.get_absolute_url }}">{{ featured.title }}</a></figcaption>
+      </figure>
     {% endif %}
   </div>
+
+  {% if region %}
+  <section class="section">
+    <div class="section-head"><h2>Rwanda and its neighbours</h2><a href="{% url 'country_list' %}">All countries</a></div>
+    <ul class="region-grid">
+      {% for country in region %}
+        <li><a href="{{ country.get_absolute_url }}">
+          {% if country.picture %}<img src="{{ country.picture.url }}" alt="">{% endif %}
+          <strong>{{ country.name }}</strong></a>
+          <p>{{ country.summary }}</p></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if examples %}
+  <section class="section">
+    <div class="section-head"><h2>Videos, pictures and books</h2><a href="{% url 'library' %}">Open the library</a></div>
+    <div class="media-grid">{% for item in examples %}{% include "culture/_media_card.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {% if pillars %}
+  <section class="section">
+    <div class="section-head"><h2>Four pillars of knowledge</h2></div>
+    <ul class="pillars">
+      {% for pillar in pillars %}
+        <li><a href="{{ pillar.get_absolute_url }}">{% if pillar.picture %}<img src="{{ pillar.picture.url }}" alt="" loading="lazy">{% endif %}<strong>{{ pillar.title }}</strong><span class="rw" lang="rw">{{ pillar.title_rw }}</span></a><p>{{ pillar.description }}</p></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 </div>
 
 {% if proverb %}
@@ -44,20 +65,32 @@
 {% endif %}
 
 <div class="wrap">
-  {% if pillars %}
-  <section class="section">
-    <div class="section-head"><h2>Four pillars of knowledge</h2></div>
-    <ul class="pillars">
-      {% for pillar in pillars %}
-        <li><a href="{{ pillar.get_absolute_url }}"><strong>{{ pillar.title }}</strong><span class="rw" lang="rw">{{ pillar.title_rw }}</span></a><p>{{ pillar.description }}</p></li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
-
-  {% if courses %}
-  <section class="section">
-    <div class="section-head"><h2>Courses</h2><a href="{% url 'learn_home' %}">All courses</a></div>
+  <section class="section home-words">
+    <div class="section-head"><h2>Speak a little Kinyarwanda</h2><a href="{% url 'learn_home' %}">All courses</a></div>
+    <div class="hero">
+      <div>
+        <p class="rw greeting" lang="rw">{{ greeting.word }}</p>
+        <p class="meaning">{{ greeting.meaning }} in Kinyarwanda</p>
+        <p class="muted">{{ greeting.note }}</p>
+      </div>
+      {% if card_phrases %}
+        <div class="board">
+          <div class="word-card" id="word-card">
+            <div>
+              <p class="muted">Do you know this one?</p>
+              <p class="word rw" lang="rw">{{ card_phrases.0.kinyarwanda }}</p>
+              <p class="answer" aria-live="polite">{{ card_phrases.0.english }}</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="button" data-show hidden>Show meaning</button>
+              <button type="button" class="button plain" data-next hidden>Next word</button>
+            </div>
+          </div>
+        </div>
+        {{ card_phrases|json_script:"card-phrases" }}
+      {% endif %}
+    </div>
+    {% if courses %}
     <div class="course-grid">
       {% for course in courses %}
         <div class="course {{ course.subject }}">
@@ -67,8 +100,8 @@
         </div>
       {% endfor %}
     </div>
+    {% endif %}
   </section>
-  {% endif %}
 
   {% if following_stories %}
   <section class="section">
@@ -93,17 +126,17 @@
   </section>
   {% endif %}
 
-  {% if countries %}
-  <section class="section">
-    <div class="section-head"><h2>Travel through Africa</h2><a href="{% url 'country_list' %}">All countries</a></div>
-    <ul class="country-links">{% for country in countries %}<li><a href="{{ country.get_absolute_url }}">{{ country.name }}</a></li>{% endfor %}</ul>
-  </section>
-  {% endif %}
-
   {% if events %}
   <section class="section">
     <div class="section-head"><h2>Coming up</h2><a href="{% url 'event_list' %}">All events</a></div>
     {% include "culture/_events.html" %}
+  </section>
+  {% endif %}
+
+  {% if countries %}
+  <section class="section">
+    <div class="section-head"><h2>Further in Africa</h2><a href="{% url 'country_list' %}">All countries</a></div>
+    <ul class="country-links">{% for country in countries %}<li><a href="{{ country.get_absolute_url }}">{{ country.name }}</a></li>{% endfor %}</ul>
   </section>
   {% endif %}
 </div>

@@ -9,7 +9,7 @@ from django.contrib.auth.models import User
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -18,7 +18,8 @@ import pyotp
 
 from . import audit, mail, privacy, throttle, twofactor
 from .forms import (
-    CodeForm, LoginForm, MemberSignUpForm, PasswordAndCodeForm, PasswordForm, ResendForm,
+    AdminLoginForm, CodeForm, LoginForm, MemberSignUpForm, PasswordAndCodeForm, PasswordForm,
+    ResendForm,
 )
 from .models import AuditEvent, Consent, EmailVerification, TwoFactor
 
@@ -35,6 +36,16 @@ class LoginView(auth_views.LoginView):
     template_name = "culture/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def get_default_redirect_url(self):
+        """Users go to the user portal, teachers and administrators to theirs."""
+        return reverse("manage_home" if self.request.user.is_staff else "dashboard")
+
+
+class AdminLoginView(LoginView):
+    template_name = "portal/admin_login.html"
+    authentication_form = AdminLoginForm
+    redirect_authenticated_user = False
 
 
 def signup(request):
@@ -143,7 +154,7 @@ def _next_page(request):
     return "/"
 
 
-def _password_ok(request, password):
+def password_ok(request, password):
     """Ask for the password again before a sensitive change, with a limit."""
     key = str(request.user.pk)
     if not throttle.allow("reauth", key, 5, 900):
@@ -197,7 +208,7 @@ def two_factor_setup(request):
     form = PasswordAndCodeForm(request.POST or None)
     form.fields["code"].label = "The six numbers your app shows now"
     if request.method == "POST" and form.is_valid():
-        if _password_ok(request, form.cleaned_data["password"]) and \
+        if password_ok(request, form.cleaned_data["password"]) and \
                 _code_ok(request, device, form.cleaned_data["code"]):
             device.refresh_from_db()
             device.confirmed_at = timezone.now()
@@ -222,7 +233,7 @@ def two_factor_disable(request):
         return redirect("account")
     form = PasswordAndCodeForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        if _password_ok(request, form.cleaned_data["password"]) and \
+        if password_ok(request, form.cleaned_data["password"]) and \
                 _code_ok(request, device, form.cleaned_data["code"]):
             device.delete()
             audit.log(request, "two_factor_off")
@@ -243,7 +254,7 @@ def recovery_codes(request):
         return redirect("account")
     form = PasswordForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        if _password_ok(request, form.cleaned_data["password"]):
+        if password_ok(request, form.cleaned_data["password"]):
             codes = twofactor.make_recovery_codes(device)
             audit.log(request, "recovery_codes_renewed")
             return render(request, "security/recovery_codes.html", {
@@ -268,7 +279,7 @@ def account(request):
 def export_data(request):
     form = PasswordForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        if _password_ok(request, form.cleaned_data["password"]):
+        if password_ok(request, form.cleaned_data["password"]):
             audit.log(request, "data_downloaded")
             text = json.dumps(privacy.export(request.user), cls=DjangoJSONEncoder,
                               indent=2, ensure_ascii=False)
@@ -289,7 +300,7 @@ def delete_account(request):
         return redirect("account")
     form = PasswordForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        if _password_ok(request, form.cleaned_data["password"]):
+        if password_ok(request, form.cleaned_data["password"]):
             audit.log(request, "account_deleted", request.user.username)
             user = request.user
             logout(request)

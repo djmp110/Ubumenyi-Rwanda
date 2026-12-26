@@ -11,6 +11,7 @@ ROLES = {
         "learn.phrase": ALL,
         "learn.question": ALL,
         "learn.livesession": ("add", "change", "view"),
+        "culture.mediaitem": ("add", "change", "view"),
     },
     "Content admin": {
         "learn.pillar": ALL,
@@ -23,6 +24,7 @@ ROLES = {
         "culture.country": ALL,
         "culture.event": ALL,
         "culture.tag": ALL,
+        "culture.mediaitem": ALL + ("publish",),
         "culture.culturalstory": ("change", "view"),
         "community.report": ("change", "view"),
         "community.comment": ("change", "view"),

@@ -14,12 +14,14 @@
   {% endif %}
   {% if missing_translation %}<p class="note narrow-block">This chapter has not yet been translated into Kinyarwanda. Here it is in English.</p>{% endif %}
 
+  {% if lesson.video %}<video class="chapter-video" controls preload="metadata" src="{{ lesson.video.url }}" {% if lesson.picture %}poster="{{ lesson.picture.url }}"{% endif %}></video>
+  {% elif lesson.picture %}<img class="chapter-picture" src="{{ lesson.picture.url }}" alt="">{% endif %}
+
   {% if lesson.intro %}<div class="narrow-block">{{ lesson.intro|linebreaks }}</div>{% endif %}
   {% if body %}<div class="story-body" {% if kinyarwanda and lesson.body_rw %}lang="rw"{% endif %}>{{ body|linebreaks }}</div>{% endif %}
 
-  {% if lesson.video %}<video controls preload="metadata" src="{{ lesson.video.url }}"></video>{% endif %}
   {% if lesson.audio %}<p><strong>Listen</strong></p><audio controls preload="none" src="{{ lesson.audio.url }}"></audio>{% endif %}
-  {% if lesson.book %}<p><a class="button plain" href="{{ lesson.book.url }}" download>Download the book (PDF)</a></p>{% endif %}
+  {% if lesson.book %}<p class="actions"><a class="button plain" href="{{ lesson.book.url }}">Read the book</a><a class="button plain" href="{{ lesson.book.url }}" download>Download it (PDF)</a></p>{% endif %}
 
   {% if phrases %}
     <table class="words">
@@ -42,7 +44,7 @@
   <div class="actions">
     {% if phrases %}<a class="button plain" href="{% url 'lesson_flashcards' lesson.course.slug lesson.slug %}">Practise with flashcards</a>{% endif %}
     {% if has_quiz %}<a class="button" href="{% url 'lesson_quiz' lesson.course.slug lesson.slug %}">Take the quiz</a>{% endif %}
-    {% if lesson.status == "published" %}<button type="button" class="button plain" data-save-offline="{% url 'offline_lesson' lesson.pk %}" data-page="{{ lesson.get_absolute_url }}" {% if lesson.audio %}data-audio="{{ lesson.audio.url }}"{% endif %} hidden>Save for offline</button>{% endif %}
+    {% if lesson.status == "published" %}<button type="button" class="button plain" data-save-offline="{% url 'offline_lesson' lesson.pk %}" data-page="{{ lesson.get_absolute_url }}" {% if lesson.audio %}data-audio="{{ lesson.audio.url }}"{% endif %} {% if lesson.picture %}data-picture="{{ lesson.picture.url }}"{% endif %} hidden>Save for offline</button>{% endif %}
   </div>
   <p class="muted" data-offline-status role="status"></p>
 
