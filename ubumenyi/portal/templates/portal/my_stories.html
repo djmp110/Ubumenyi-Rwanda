@@ -1,0 +1,7 @@
+{% extends "portal/base_user.html" %}
+{% block title %}My stories{% endblock %}
+{% block portal %}
+<div class="section-head"><h1>My stories</h1><a class="button" href="{% url 'my_story_create' %}">Share a story</a></div>
+{% if stories %}<div class="cards">{% for story in stories %}{% include "culture/_story_card.html" %}{% endfor %}</div>
+{% else %}<div class="empty"><p>You have not shared a story yet. Tell one from your family: a song, a proverb or how you celebrate.</p></div>{% endif %}
+{% endblock %}

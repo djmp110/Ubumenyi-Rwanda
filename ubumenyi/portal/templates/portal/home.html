@@ -1,0 +1,63 @@
+{% extends "portal/base_user.html" %}
+{% block title %}My portal{% endblock %}
+{% block portal %}
+<h1>Muraho, {{ user.username }}</h1>
+<div class="stats">
+  <div><strong>{{ stats.points|default:0 }}</strong>points</div>
+  <div><strong>{{ streak }}</strong>day streak</div>
+  {% if next_chapter %}<p class="continue">Next for you<br><a class="button" href="{{ next_chapter.get_absolute_url }}">{{ next_chapter.title }}</a></p>{% endif %}
+</div>
+
+<section class="section">
+  <div class="section-head"><h2>Progress and certificates</h2><a href="{% url 'learn_home' %}">All courses</a></div>
+  <ul class="rows progress-rows">
+    {% for row in pillars %}
+      <li>
+        <a href="{{ row.pillar.get_absolute_url }}"><strong>{{ row.pillar.title }}</strong></a>
+        <progress value="{{ row.done }}" max="{{ row.total|default:1 }}">{{ row.done }} of {{ row.total }}</progress>
+        <div class="meta">{{ row.done }} of {{ row.total }} chapter quiz{{ row.total|pluralize:"zes" }} passed</div>
+        {% if row.certificate %}
+          <p><a href="{% url 'certificate_verify' row.certificate.code %}">See my certificate</a></p>
+        {% elif row.eligible %}
+          <form method="post" action="{% url 'certificate_claim' row.pillar.slug %}" class="inline-form">
+            {% csrf_token %}
+            <label for="name-{{ row.pillar.slug }}">Name on the certificate</label>
+            <input id="name-{{ row.pillar.slug }}" name="name" maxlength="100" value="{{ user.get_full_name|default:user.username }}" required>
+            <button class="button">Get my certificate</button>
+          </form>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li>No pillars yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>My favourites</h2><a href="{% url 'library' %}">Open the library</a></div>
+  {% if favourites %}<div class="media-grid">{% for item in favourites %}{% include "culture/_media_card.html" %}{% endfor %}</div>
+  {% else %}<p>Nothing yet. Open a video, picture or book in the library and choose <strong>Add to my favourites</strong>.</p>{% endif %}
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Recent notes</h2><a href="{% url 'note_list' %}">All notes</a></div>
+  <ul class="rows">
+    {% for note in notes %}
+      <li><a href="{{ note.lesson.get_absolute_url }}#my-note">{{ note.lesson.title }}</a><div>{{ note.body|truncatechars:120 }}</div></li>
+    {% empty %}
+      <li>No notes yet. Write one at the bottom of any chapter.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>My live sessions</h2><a href="{% url 'live_session_list' %}">All sessions</a></div>
+  <ul class="rows">
+    {% for session in sessions %}
+      <li><a href="{{ session.get_absolute_url }}">{{ session.title }}</a><div class="meta">{{ session.starts_at|date:"l j F, H:i" }}</div></li>
+    {% empty %}
+      <li>You have not registered for a session.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

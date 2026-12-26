@@ -1,0 +1,15 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Countries{% endblock %}
+{% block portal %}
+<h1>Countries</h1>
+<ul class="rows">
+  {% for country in countries %}
+    <li>
+      <div class="with-thumb">{% if country.picture %}<img src="{{ country.picture.url }}" alt="" class="thumb">{% endif %}<strong>{{ country.name }}</strong></div>
+      <a class="button plain small" href="{% url 'manage_country_edit' country.pk %}">Edit</a>
+    </li>
+  {% empty %}
+    <li>No countries yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

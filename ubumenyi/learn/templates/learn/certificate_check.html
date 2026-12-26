@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Check a certificate{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Check a certificate</h1>
+  <form class="form">
+    <label for="code">Certificate number</label>
+    <input id="code" name="code" placeholder="UB-XXXX-XXXX-XXXX-XXXX" required>
+    <button class="button">Check</button>
+  </form>
+</div>
+{% endblock %}

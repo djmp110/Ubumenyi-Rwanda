@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} profile{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>{{ action }} profile</h1>
+  <p class="muted">For {{ owner.username }}</p>
+  <form method="post" enctype="multipart/form-data" class="form">
+    {% csrf_token %}{{ form }}
+    <button class="button">Save profile</button>
+  </form>
+</div>
+{% endblock %}

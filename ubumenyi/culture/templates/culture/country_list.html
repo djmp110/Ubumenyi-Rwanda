@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Cultures of Africa{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Cultures of Africa</h1>
+  <p class="narrow">Choose a country to read about its traditions and the stories members have shared.</p>
+  {% for label, items in regions %}
+    <section class="region">
+      <h2>{{ label }}</h2>
+      <ul>
+        {% for country in items %}
+          <li>
+            <h3><a href="{{ country.get_absolute_url }}">{{ country.name }}</a></h3>
+            <p>{{ country.summary }}</p>
+            <p class="meta">{{ country.story_count }} stor{{ country.story_count|pluralize:"y,ies" }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% empty %}
+    <div class="empty"><p>No countries yet. A staff member can add them under "Manage site".</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

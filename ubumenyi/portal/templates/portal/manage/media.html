@@ -1,0 +1,30 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Library{% endblock %}
+{% block portal %}
+<div class="section-head"><h1>Library</h1><a class="button" href="{% url 'manage_media_new' %}">Add a file</a></div>
+<ul class="filter-links">
+  <li><a href="{% url 'manage_media' %}" {% if not status %}aria-current="page"{% endif %}>All</a></li>
+  {% for value, label in statuses %}<li><a href="?status={{ value }}" {% if status == value %}aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}
+</ul>
+<ul class="rows">
+  {% for item in page %}
+    <li>
+      <div class="with-thumb">{% if item.thumbnail %}<img src="{{ item.thumbnail }}" alt="" class="thumb">{% endif %}
+        <div><strong>{{ item.title }}</strong><div class="meta">{{ item.get_kind_display }}{% if item.author %}, by {{ item.author.username }}{% endif %}</div></div></div>
+      <div class="actions">
+        <span class="status {{ item.status }}">{{ item.get_status_display }}</span>
+        <a class="button plain small" href="{{ item.get_absolute_url }}">View</a>
+        {% if item.status != "published" or perms.culture.publish_mediaitem %}<a class="button plain small" href="{% url 'manage_media_edit' item.pk %}">Edit</a>{% endif %}
+        {% if item.status == "draft" and not perms.culture.publish_mediaitem %}<form method="post" action="{% url 'manage_media_action' item.pk 'submit' %}">{% csrf_token %}<button class="button small">Send for review</button></form>{% endif %}
+        {% if perms.culture.publish_mediaitem %}
+          {% if item.status == "published" %}<form method="post" action="{% url 'manage_media_action' item.pk 'unpublish' %}">{% csrf_token %}<button class="button plain small">Take off the site</button></form>
+          {% else %}<form method="post" action="{% url 'manage_media_action' item.pk 'publish' %}">{% csrf_token %}<button class="button small">Publish</button></form>{% endif %}
+        {% endif %}
+      </div>
+    </li>
+  {% empty %}
+    <li>Nothing here yet.</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}

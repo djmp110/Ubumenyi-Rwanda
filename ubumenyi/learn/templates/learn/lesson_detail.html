@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <p>{% if lesson.course.pillar %}<a href="{{ lesson.course.pillar.get_absolute_url }}">{{ lesson.course.pillar.title }}</a> / {% endif %}<a href="{{ lesson.course.get_absolute_url }}">{{ lesson.course.title }}</a></p>
+  {% if lesson.status != "published" %}<p class="note">Preview: this chapter is not public yet ({{ lesson.get_status_display|lower }}).</p>{% endif %}
+  <h1 {% if kinyarwanda and lesson.title_rw %}lang="rw"{% endif %}>{{ title }}</h1>
+
+  {% if lesson.body or lesson.body_rw %}
+    <p class="lang" aria-label="Language of this chapter">
+      <a href="{{ request.path }}" {% if not kinyarwanda %}aria-current="true"{% endif %}>English</a>
+      <a href="{{ request.path }}?lang=rw" {% if kinyarwanda %}aria-current="true"{% endif %} lang="rw">Ikinyarwanda</a>
+    </p>
+  {% endif %}
+  {% if missing_translation %}<p class="note narrow-block">This chapter has not yet been translated into Kinyarwanda. Here it is in English.</p>{% endif %}
+
+  {% if lesson.intro %}<div class="narrow-block">{{ lesson.intro|linebreaks }}</div>{% endif %}
+  {% if body %}<div class="story-body" {% if kinyarwanda and lesson.body_rw %}lang="rw"{% endif %}>{{ body|linebreaks }}</div>{% endif %}
+
+  {% if lesson.video %}<video controls preload="metadata" src="{{ lesson.video.url }}"></video>{% endif %}
+  {% if lesson.audio %}<p><strong>Listen</strong></p><audio controls preload="none" src="{{ lesson.audio.url }}"></audio>{% endif %}
+  {% if lesson.book %}<p><a class="button plain" href="{{ lesson.book.url }}" download>Download the book (PDF)</a></p>{% endif %}
+
+  {% if phrases %}
+    <table class="words">
+      <thead><tr><th scope="col">Kinyarwanda</th><th scope="col">English</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+        {% for phrase in phrases %}
+          <tr>
+            <td><span class="rw" lang="rw">{{ phrase.kinyarwanda }}</span>{% if phrase.audio %}<audio controls preload="none" src="{{ phrase.audio.url }}"></audio>{% endif %}</td>
+            <td>{{ phrase.english }}</td>
+            <td class="muted">{{ phrase.note }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if lesson.tip %}<div class="note narrow-block">{{ lesson.tip|linebreaks }}</div>{% endif %}
+  {% if lesson.sources %}<div class="sources narrow-block"><strong>Sources</strong>{{ lesson.sources|urlize|linebreaks }}</div>{% endif %}
+
+  <div class="actions">
+    {% if phrases %}<a class="button plain" href="{% url 'lesson_flashcards' lesson.course.slug lesson.slug %}">Practise with flashcards</a>{% endif %}
+    {% if has_quiz %}<a class="button" href="{% url 'lesson_quiz' lesson.course.slug lesson.slug %}">Take the quiz</a>{% endif %}
+    {% if lesson.status == "published" %}<button type="button" class="button plain" data-save-offline="{% url 'offline_lesson' lesson.pk %}" data-page="{{ lesson.get_absolute_url }}" {% if lesson.audio %}data-audio="{{ lesson.audio.url }}"{% endif %} hidden>Save for offline</button>{% endif %}
+  </div>
+  <p class="muted" data-offline-status role="status"></p>
+
+  <section class="section narrow-block" id="my-note">
+    <h2>My note</h2>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'note_save' lesson.pk %}" class="form">
+        {% csrf_token %}
+        <label for="note-body">Only you can see this.</label>
+        <textarea id="note-body" name="body" rows="4" maxlength="3000">{{ note.body }}</textarea>
+        <button class="button plain">Save note</button>
+      </form>
+    {% else %}
+      <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to keep notes on this chapter.</p>
+    {% endif %}
+  </section>
+
+  <p class="section">
+    {% if previous %}<a href="{{ previous.get_absolute_url }}">Previous chapter: {{ previous.title }}</a><br>{% endif %}
+    {% if following %}<a href="{{ following.get_absolute_url }}">Next chapter: {{ following.title }}</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Live session{% endblock %}
+{% block portal %}
+<h1>{% if session %}{{ session.title }}{% else %}Plan a live session{% endif %}</h1>
+<form method="post" class="form">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <button class="button">Save session</button>
+</form>
+{% if session %}
+  <section class="section">
+    <div class="section-head"><h2>Who registered</h2></div>
+    <ul class="rows">{% for person in people %}<li>{{ person.username }}</li>{% empty %}<li>Nobody yet.</li>{% endfor %}</ul>
+  </section>
+{% endif %}
+{% endblock %}

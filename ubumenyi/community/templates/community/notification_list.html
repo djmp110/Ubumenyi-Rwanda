@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Notifications</h1>
+  <ul class="rows">
+    {% for note in notifications %}
+      <li class="{% if not note.is_read %}unread{% endif %}">
+        <div class="person">
+          {% include "culture/_avatar.html" with person=note.actor %}
+          <div>
+            <a href="{% url 'member_stories' note.actor.pk %}"><strong>{{ note.actor.username }}</strong></a>
+            {{ note.get_verb_display }}{% if note.story %} on <a href="{{ note.story.get_absolute_url }}">{{ note.story.title }}</a>{% endif %}{% if note.topic %}: <a href="{{ note.topic.get_absolute_url }}">{{ note.topic.title }}</a>{% endif %}
+            <div class="meta">{{ note.created_at|timesince }} ago</div>
+          </div>
+        </div>
+      </li>
+    {% empty %}
+      <li>Nothing yet. You will see here when someone follows you, likes a story or replies.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

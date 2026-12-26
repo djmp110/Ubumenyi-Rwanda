@@ -1,0 +1,8 @@
+<p class="meta"><a href="{% url 'member_stories' item.user.pk %}"><strong>{{ item.user.username }}</strong></a>, {{ item.created_at|timesince }} ago{% if item.is_hidden %} (hidden){% endif %}</p>
+<p>{{ item.body|linebreaksbr }}</p>
+<div class="actions">
+  {% if user == item.user or user == story.user or perms.community.change_report %}
+    <form method="post" action="{% url 'comment_delete' item.pk %}" data-confirm="Delete this comment?">{% csrf_token %}<button class="linklike meta">Delete</button></form>
+  {% endif %}
+  {% if user.is_authenticated and user != item.user %}<a class="meta" href="{% url 'report_comment' item.pk %}">Report</a>{% endif %}
+</div>

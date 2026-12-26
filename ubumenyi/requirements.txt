@@ -1,0 +1,5 @@
+Django==6.1.4
+Pillow>=10
+argon2-cffi>=23.1
+pyotp>=2.9
+segno>=1.6

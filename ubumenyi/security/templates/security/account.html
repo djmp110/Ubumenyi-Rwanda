@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>My account</h1>
+
+  <ul class="actions">
+    <li>{% if user.cultural_profile %}<a class="button plain" href="{% url 'profile_detail' user.cultural_profile.pk %}">My profile</a>{% else %}<a class="button plain" href="{% url 'profile_create' user.pk %}">Create my profile</a>{% endif %}</li>
+    <li><a class="button plain" href="{% url 'saved_stories' %}">Saved stories</a></li>
+    <li><a class="button plain" href="{% url 'note_list' %}">My notes</a></li>
+    <li><a class="button plain" href="{% url 'blocked_list' %}">Blocked members</a></li>
+  </ul>
+
+  <section class="section narrow-block">
+    <h2>Security</h2>
+    <p>Two-step login is <strong>{% if two_factor %}on{% else %}off{% endif %}</strong>.</p>
+    <ul class="actions">
+      {% if two_factor %}
+        <li><a class="button plain" href="{% url 'recovery_codes' %}">New recovery codes</a></li>
+        <li><a class="button plain" href="{% url 'two_factor_disable' %}">Turn off two-step login</a></li>
+      {% else %}
+        <li><a class="button" href="{% url 'two_factor_setup' %}">Turn on two-step login</a></li>
+      {% endif %}
+      <li><a class="button plain" href="{% url 'password_change' %}">Change password</a></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Recent activity on your account</h2>
+    <p>If you see something you did not do, change your password.</p>
+    <table class="words">
+      <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Network address</th></tr></thead>
+      <tbody>
+        {% for event in events %}
+          <tr><td>{{ event.created_at|date:"j M Y, H:i" }}</td><td>{{ event.label }}</td><td class="muted">{{ event.ip|default:"-" }}</td></tr>
+        {% empty %}
+          <tr><td colspan="3">Nothing yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Your data</h2>
+    <ul class="actions">
+      <li><a class="button plain" href="{% url 'export_data' %}">Download my data</a></li>
+      {% if not user.is_staff %}<li><a class="button plain" href="{% url 'delete_account' %}">Delete my account</a></li>{% endif %}
+    </ul>
+    <p><a href="{% url 'privacy' %}">Read the privacy notice</a></p>
+  </section>
+</div>
+{% endblock %}

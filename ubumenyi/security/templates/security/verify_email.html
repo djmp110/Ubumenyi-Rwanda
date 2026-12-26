@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Confirm your email{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  {% if valid %}
+    <h1>Confirm your email</h1>
+    <p>Press the button to finish creating your account.</p>
+    <form method="post">{% csrf_token %}<button class="button">Confirm my email</button></form>
+  {% else %}
+    <h1>This link does not work</h1>
+    <p>It may be too old or already used. <a href="{% url 'resend_verification' %}">Get a new link</a> or <a href="{% url 'login' %}">log in</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

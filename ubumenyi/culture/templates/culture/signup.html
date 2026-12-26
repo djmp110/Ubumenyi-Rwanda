@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Join{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Join Ubumenyi</h1>
+  <p>An account saves your lesson progress and lets you share stories.</p>
+  <form method="post" class="form" novalidate>
+    {% csrf_token %}{{ form }}
+    <p><a href="{% url 'privacy' %}">Read the privacy notice</a></p>
+    <button class="button">Create account</button>
+  </form>
+  <p class="section">Already a member? <a href="{% url 'login' %}">Log in</a></p>
+</div>
+{% endblock %}

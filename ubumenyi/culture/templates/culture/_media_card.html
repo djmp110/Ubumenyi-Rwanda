@@ -1,0 +1,8 @@
+<article class="media-card">
+  <a href="{{ item.get_absolute_url }}">
+    {% if item.thumbnail %}<img src="{{ item.thumbnail }}" alt="" loading="lazy">{% else %}<span class="cover tone-craft"></span>{% endif %}
+    <span class="kind-tag {{ item.kind }}">{{ item.get_kind_display }}</span>
+    <strong>{{ item.title }}</strong>
+  </a>
+  {% if item.country %}<span class="meta">{{ item.country.name }}</span>{% endif %}
+</article>

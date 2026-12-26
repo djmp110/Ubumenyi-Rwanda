@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Flashcards: {{ lesson.title }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <p><a href="{{ lesson.get_absolute_url }}">Back to the lesson</a></p>
+  <h1>Flashcards: {{ lesson.title }}</h1>
+  <p>Say what the word means, then press the card to check.</p>
+  <div class="deck" data-deck>
+    <p data-counter class="meta"></p>
+    {% for phrase in phrases %}
+      <button type="button" class="flash" aria-pressed="false">
+        <span class="front" lang="rw">{{ phrase.kinyarwanda }}</span>
+        <span class="back">{{ phrase.english }}</span>
+      </button>
+    {% empty %}
+      <p>This lesson has no words yet.</p>
+    {% endfor %}
+    <div class="actions" data-controls hidden>
+      <button type="button" class="button plain" data-back>Previous</button>
+      <button type="button" class="button" data-forward>Next</button>
+      <button type="button" class="button plain" data-shuffle>Shuffle</button>
+    </div>
+  </div>
+  <p class="section"><a href="{% url 'lesson_quiz' lesson.course.slug lesson.slug %}">Take the quiz</a></p>
+</div>
+{% endblock %}

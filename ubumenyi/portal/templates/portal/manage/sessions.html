@@ -1,0 +1,20 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Live sessions{% endblock %}
+{% block portal %}
+<div class="section-head"><h1>Live sessions</h1><a class="button" href="{% url 'manage_session_new' %}">Plan a session</a></div>
+<ul class="rows">
+  {% for session in page %}
+    <li>
+      <div><strong>{{ session.title }}</strong><div class="meta">{{ session.starts_at|date:"l j F Y, H:i" }}, {{ session.host.username }}, {{ session.people }} registered</div></div>
+      <div class="actions">
+        {% if session.is_cancelled %}<span class="status draft">Cancelled</span>{% endif %}
+        <a class="button plain small" href="{% url 'manage_session_edit' session.pk %}">Edit</a>
+        <form method="post" action="{% url 'manage_session_cancel' session.pk %}">{% csrf_token %}<button class="button plain small">{% if session.is_cancelled %}Restore{% else %}Cancel session{% endif %}</button></form>
+      </div>
+    </li>
+  {% empty %}
+    <li>No sessions yet.</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}

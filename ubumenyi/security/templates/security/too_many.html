@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Please wait{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Please wait a little</h1>
+  <p>You did this many times in a short time. This limit protects the site. Try again later.</p>
+  <p><a href="{% url 'home' %}">Go to the home page</a></p>
+</div>
+{% endblock %}

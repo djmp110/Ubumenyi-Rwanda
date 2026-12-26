@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="wrap media-page">
+  <p><a href="{% url 'library' %}">Culture library</a></p>
+  {% if item.status != "published" %}<p class="note">Preview: this item is not public yet ({{ item.get_status_display|lower }}).</p>{% endif %}
+  <h1>{{ item.title }}</h1>
+  <p class="meta">{{ item.get_kind_display }}{% if item.country %} from <a href="{{ item.country.get_absolute_url }}">{{ item.country.name }}</a>{% endif %}{% if item.pillar %}, <a href="{{ item.pillar.get_absolute_url }}">{{ item.pillar.title }}</a>{% endif %}</p>
+
+  {% if item.kind == "video" %}<video controls preload="metadata" src="{{ item.file.url }}" {% if item.cover %}poster="{{ item.cover.url }}"{% endif %}></video>
+  {% elif item.kind == "audio" %}{% if item.cover %}<img class="story-media" src="{{ item.cover.url }}" alt="">{% endif %}<audio controls preload="metadata" src="{{ item.file.url }}"></audio>
+  {% elif item.kind == "picture" %}<img class="story-media full" src="{{ item.file.url }}" alt="{{ item.title }}">
+  {% else %}{% if item.cover %}<img class="book-cover" src="{{ item.cover.url }}" alt="">{% endif %}
+    <p class="actions"><a class="button" href="{{ item.file.url }}">Read the book</a><a class="button plain" href="{{ item.file.url }}" download>Download (PDF)</a></p>{% endif %}
+
+  <div class="narrow-block">{{ item.description|linebreaks }}</div>
+  <p class="sources">Made by: {{ item.credit }}</p>
+
+  {% if user.is_authenticated and item.status == "published" %}
+    <form method="post" action="{% url 'media_save' item.pk %}" class="actions">{% csrf_token %}<button class="button {% if saved %}on{% else %}plain{% endif %}">{% if saved %}Remove from my favourites{% else %}Add to my favourites{% endif %}</button></form>
+  {% elif not user.is_authenticated %}
+    <p><a href="{% url 'login' %}?next={{ request.path }}">Sign in</a> to keep favourites.</p>
+  {% endif %}
+
+  {% if more %}
+    <section class="section">
+      <div class="section-head"><h2>More like this</h2></div>
+      <div class="media-grid">{% for item in more %}{% include "culture/_media_card.html" %}{% endfor %}</div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

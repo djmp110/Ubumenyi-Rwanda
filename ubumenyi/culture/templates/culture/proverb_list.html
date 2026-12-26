@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Proverbs{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Proverbs</h1>
+  <ul class="rows">
+    {% for proverb in page %}
+      <li>
+        <div>
+          <h3 class="rw">{{ proverb.text }}</h3>
+          <p><strong>{{ proverb.translation }}</strong></p>
+          {% if proverb.meaning %}<p>{{ proverb.meaning }}</p>{% endif %}
+          <p class="meta">{{ proverb.language }}</p>
+        </div>
+      </li>
+    {% empty %}
+      <li>No proverbs yet.</li>
+    {% endfor %}
+  </ul>
+  {% include "culture/_pager.html" %}
+</div>
+{% endblock %}

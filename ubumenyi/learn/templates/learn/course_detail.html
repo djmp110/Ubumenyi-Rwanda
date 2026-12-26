@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <p><a href="{% url 'learn_home' %}">All courses</a></p>
+  <h1>{{ course.title }}</h1>
+  <p>{{ course.description }}</p>
+  {% if next_lesson %}<p><a class="button" href="{{ next_lesson.get_absolute_url }}">Start: {{ next_lesson.title }}</a></p>{% endif %}
+  <ol class="path">
+    {% for lesson in lessons %}
+      <li class="{% if lesson.is_done %}done{% endif %}">
+        <div><h3><a href="{{ lesson.get_absolute_url }}">{{ lesson.title }}</a></h3></div>
+        <span class="meta">{% if lesson.is_done %}Completed{% endif %}</span>
+      </li>
+    {% endfor %}
+  </ol>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Proverbs{% endblock %}
+{% block portal %}
+<div class="section-head"><h1>Proverbs</h1><a class="button" href="{% url 'manage_proverb_new' %}">Add a proverb</a></div>
+<ul class="rows">
+  {% for proverb in page %}
+    <li>
+      <div><strong>{{ proverb.text }}</strong><div class="meta">{{ proverb.translation }} ({{ proverb.language }})</div></div>
+      <div class="actions"><a class="button plain small" href="{% url 'manage_proverb_edit' proverb.pk %}">Edit</a></div>
+    </li>
+  {% empty %}
+    <li>No proverbs yet.</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}

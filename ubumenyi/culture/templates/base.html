@@ -1,0 +1,85 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Culture and Kinyarwanda{% endblock %} | Ubumenyi</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script src="{% static 'js/early.js' %}"></script>
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <meta name="theme-color" content="#000000">
+  <link rel="apple-touch-icon" href="{% static 'img/icon-192.png' %}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="band" aria-hidden="true"></div>
+  <header class="site-head">
+    <div class="wrap head-row">
+      <a class="brand" href="{% url 'home' %}">Ubumenyi</a>
+      {% if not request.two_factor_pending %}<button type="button" class="menu-button button plain small" aria-controls="menu" aria-expanded="false">Menu</button>
+      <nav class="menu" id="menu" aria-label="Main">
+        <ul>
+          <li><a href="{% url 'learn_home' %}">Learn</a></li>
+          <li><a href="{% url 'story_list' %}">Stories</a></li>
+          <li><a href="{% url 'forum_list' %}">Forum</a></li>
+          <li><a href="{% url 'live_session_list' %}">Live sessions</a></li>
+          <li><a href="{% url 'country_list' %}">Africa</a></li>
+          <li><a href="{% url 'event_list' %}">Events</a></li>
+          <li><a href="{% url 'member_list' %}">Members</a></li>
+        </ul>
+        <form class="head-search" action="{% url 'search' %}" role="search">
+          <input type="search" name="q" placeholder="Search" aria-label="Search the site">
+        </form>
+        <ul>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'notification_list' %}">Notifications{% if unread_notifications %} <span class="count">{{ unread_notifications }}</span>{% endif %}</a></li>
+            <li><a href="{% url 'inbox' %}">Messages{% if unread_messages %} <span class="count">{{ unread_messages }}</span>{% endif %}</a></li>
+            <li><a href="{% url 'account' %}">Account</a></li>
+            {% if user.is_staff %}<li><a href="{% url 'admin:index' %}">Manage site</a></li>{% endif %}
+            <li>
+              <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linklike">Log out</button></form>
+            </li>
+          {% else %}
+            <li><a href="{% url 'login' %}">Log in</a></li>
+            <li><a class="button small" href="{% url 'signup' %}">Join</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% else %}
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linklike">Log out</button></form>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="main">
+    {% if messages %}
+      <div class="wrap">
+        <ul class="messages" role="status">
+          {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <div class="band" aria-hidden="true"></div>
+  <footer class="site-foot">
+    <div class="wrap">
+      <p><span class="rw">Ubumenyi</span> means knowledge.</p>
+      <ul>
+        <li><a href="{% url 'proverb_list' %}">Proverbs</a></li>
+        <li><a href="{% url 'dictionary' %}">Word list</a></li>
+        <li><a href="{% url 'leaderboard' %}">Top learners</a></li>
+        <li><a href="{% url 'certificate_check' %}">Check a certificate</a></li>
+        <li><a href="{% url 'offline_page' %}">Saved chapters</a></li>
+        <li><a href="{% url 'privacy' %}">Privacy</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script src="{% static 'js/site.js' %}"></script>
+  <script src="{% static 'js/offline.js' %}"></script>
+</body>
+</html>

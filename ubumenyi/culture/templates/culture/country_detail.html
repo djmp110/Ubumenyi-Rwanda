@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ country.name }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="narrow">
+    <h1>{{ country.name }}</h1>
+    <p><strong>{{ country.summary }}</strong></p>
+    <p class="meta">{{ country.get_region_display }}{% if country.capital %}. Capital: {{ country.capital }}{% endif %}{% if country.languages %}. Languages: {{ country.languages }}{% endif %}.</p>
+    <div class="story-body">{{ country.culture|linebreaks }}</div>
+  </div>
+  <section class="section">
+    <div class="section-head"><h2>Stories from {{ country.name }}</h2><a href="{% url 'my_story_create' %}">Share one</a></div>
+    {% if stories %}
+      <div class="cards">{% for story in stories %}{% include "culture/_story_card.html" %}{% endfor %}</div>
+    {% else %}
+      <div class="empty"><p>No stories from {{ country.name }} yet. If you know a tradition, song or proverb from there, share it.</p></div>
+    {% endif %}
+  </section>
+  {% if events %}
+    <section class="section">
+      <div class="section-head"><h2>Coming up</h2></div>
+      {% include "culture/_events.html" %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

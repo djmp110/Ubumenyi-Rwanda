@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Quiz: {{ lesson.title }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <p><a href="{{ lesson.get_absolute_url }}">Back to the lesson</a></p>
+  <h1>Quiz: {{ lesson.title }}</h1>
+  {% if results %}
+    <p class="score">{{ percent }}%</p>
+    <p><strong>{{ correct }} of {{ results|length }} right.</strong>
+      {% if passed %}<span class="rw" lang="rw">Ni byiza!</span> You passed.{% else %}You need {{ pass_percent }}% to pass. Look at the answers and try again.{% endif %}</p>
+    {% if earned %}<p>You earned {{ earned }} points.</p>{% elif not user.is_authenticated %}<p><a href="{% url 'signup' %}">Create an account</a> to keep your score.</p>{% endif %}
+    {% for result in results %}
+      <div class="question result {% if not result.is_right %}wrong{% endif %}">
+        <p><strong>{{ result.prompt }}</strong></p>
+        {% if result.is_right %}
+          <p>Right: <span class="rw">{{ result.correct }}</span></p>
+        {% else %}
+          <p>{% if result.given %}You chose <span class="rw">{{ result.given }}</span>.{% else %}You did not answer.{% endif %} The answer is <span class="rw"><strong>{{ result.correct }}</strong></span>.</p>
+        {% endif %}
+        {% if result.explanation %}<p class="muted">{{ result.explanation }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    <div class="actions">
+      <a class="button" href="{{ request.path }}">Try again</a>
+      <a class="button plain" href="{{ lesson.course.get_absolute_url }}">Back to the course</a>
+    </div>
+  {% else %}
+    <form method="post">
+      {% csrf_token %}
+      {% for question in questions %}
+        <fieldset class="question">
+          <legend>{{ question.prompt }}</legend>
+          {% for choice in question.choices %}
+            <label class="choice"><input type="radio" name="{{ question.key }}" value="{{ choice }}" required> {{ choice }}</label>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+      {% if questions %}<button class="button">Check my answers</button>{% else %}<p>This lesson has no quiz yet.</p>{% endif %}
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

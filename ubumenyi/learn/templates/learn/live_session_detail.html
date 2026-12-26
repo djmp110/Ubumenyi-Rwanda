@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ session.title }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <p><a href="{% url 'live_session_list' %}">All sessions</a></p>
+  <h1>{{ session.title }}</h1>
+  {% if session.is_cancelled %}<p class="note">This session was cancelled.</p>{% endif %}
+  <p class="meta">{{ session.starts_at|date:"l j F Y, H:i" }} (Kigali time), {{ session.duration_minutes }} minutes, with {{ session.host.username }}</p>
+  {% if session.location %}<p>Place: {{ session.location }}</p>{% endif %}
+  {{ session.description|linebreaks }}
+  {% if may_see_link and session.join_url %}<p><a class="button" href="{{ session.join_url }}" rel="noopener noreferrer" target="_blank">Join the session</a></p>{% endif %}
+  {% if session.is_cancelled or session.has_ended %}
+    <p class="muted">Registration is closed.</p>
+  {% elif user.is_authenticated %}
+    <form method="post" action="{% url 'live_session_register' session.pk %}">
+      {% csrf_token %}<button class="button {% if registered %}plain{% endif %}">{% if registered %}Cancel my place{% else %}Register{% endif %}</button>
+    </form>
+    {% if not registered %}<p class="muted">The joining link appears after you register.</p>{% endif %}
+  {% else %}
+    <p><a class="button" href="{% url 'login' %}?next={{ request.path }}">Log in to register</a></p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "portal/base_user.html" %}
+{% block title %}My favourites{% endblock %}
+{% block portal %}
+<h1>My favourites</h1>
+{% if items %}<div class="media-grid">{% for item in items %}{% include "culture/_media_card.html" %}{% endfor %}</div>
+{% else %}<div class="empty"><p>You have no favourites yet.</p><p><a class="button" href="{% url 'library' %}">Open the library</a></p></div>{% endif %}
+{% endblock %}

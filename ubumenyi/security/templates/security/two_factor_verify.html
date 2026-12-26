@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Two-step login{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Enter your code</h1>
+  <p>Open your authenticator app and type the six numbers. Lost your phone? Type one of your recovery codes.</p>
+  <form method="post" class="form">{% csrf_token %}{{ form }}<button class="button">Continue</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Report{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Report to a moderator</h1>
+  <p class="muted">You are reporting {{ about }}.</p>
+  <form method="post" class="form">
+    {% csrf_token %}{{ form }}
+    <div class="actions"><button class="button">Send report</button><a href="{{ back }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

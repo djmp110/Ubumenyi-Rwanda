@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>Messages</h1>
+  <ul class="rows">
+    {% for thread in threads %}
+      <li class="{% if thread.unread %}unread{% endif %}">
+        <div class="person">
+          {% include "culture/_avatar.html" with person=thread.other %}
+          <div>
+            <a href="{% url 'conversation' thread.other.pk %}"><strong>{{ thread.other.username }}</strong></a>
+            <div class="meta">{{ thread.last.body|truncatechars:70 }}</div>
+          </div>
+        </div>
+        {% if thread.unread %}<span class="count">{{ thread.unread }}</span>{% endif %}
+      </li>
+    {% empty %}
+      <li>No messages yet. Open a member's profile and press "Send a message".</li>
+    {% endfor %}
+  </ul>
+  <p><a href="{% url 'member_list' %}">Find a member</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Admin sign in{% endblock %}
+{% block body_class %}area-admin{% endblock %}
+{% block area_name %} admin{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="signin-admin">
+    <h1>Admin sign in</h1>
+    <p>For teachers, content administrators and the site owner. After your password you will be asked for the code from your authenticator app.</p>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="button">Sign in</button>
+    </form>
+    <p class="meta">Not a teacher or administrator? <a href="{% url 'login' %}">Sign in as a user</a>.</p>
+  </div>
+</div>
+{% endblock %}

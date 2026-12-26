@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Members</h1>
+  <form class="filters" method="get">
+    <div><label for="q">Name or district</label><input type="search" id="q" name="q" value="{{ q }}"></div>
+    <div><label for="role">Cultural role</label>
+      <select id="role" name="role">
+        <option value="">All roles</option>
+        {% for value, label in roles %}<option value="{{ value }}" {% if value == role %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="button plain">Show</button>
+  </form>
+  <ul class="rows">
+    {% for member in page %}
+      <li>
+        <div class="person">
+          {% include "culture/_avatar.html" with person=member %}
+          <div>
+            {% if member.cultural_profile %}
+              <a href="{% url 'profile_detail' member.cultural_profile.pk %}"><strong>{{ member.username }}</strong></a>
+              <div class="meta">{{ member.cultural_profile.get_cultural_role_display }}{% if member.cultural_profile.region %}, {{ member.cultural_profile.region }}{% endif %}</div>
+            {% else %}
+              <a href="{% url 'member_stories' member.pk %}"><strong>{{ member.username }}</strong></a>
+            {% endif %}
+          </div>
+        </div>
+        <a href="{% url 'member_stories' member.pk %}">{{ member.story_count }} stor{{ member.story_count|pluralize:"y,ies" }}</a>
+        <span class="meta">{{ member.follower_count }} follower{{ member.follower_count|pluralize }}</span>
+      </li>
+    {% empty %}
+      <li>No member matches. Try a shorter name or choose "All roles".</li>
+    {% endfor %}
+  </ul>
+  {% include "culture/_pager.html" %}
+</div>
+{% endblock %}
