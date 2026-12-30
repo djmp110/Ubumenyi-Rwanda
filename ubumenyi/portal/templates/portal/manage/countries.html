@@ -1,7 +1,7 @@
 {% extends "portal/base_manage.html" %}
 {% block title %}Countries{% endblock %}
 {% block portal %}
-<h1>Countries</h1>
+<div class="section-head"><h1>Countries</h1>{% if perms.culture.add_country %}<a class="button" href="{% url 'manage_country_new' %}">Add a country</a>{% endif %}</div>
 <ul class="rows">
   {% for country in countries %}
     <li>

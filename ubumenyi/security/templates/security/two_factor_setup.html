@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Set up two-step login{% endblock %}
 {% block content %}
-<div class="wrap narrow">
+<div class="auth-card">
   <h1>Set up two-step login</h1>
   {% if user.is_staff %}<p class="note">Staff accounts must use two-step login. Set it up to continue.</p>{% endif %}
   <p>After your password, the site asks for a code from your phone. Someone who steals your password still cannot get in.</p>

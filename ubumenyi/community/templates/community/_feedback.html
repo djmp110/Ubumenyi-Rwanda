@@ -1,0 +1,26 @@
+<section class="section narrow-block" id="comments">
+  <div class="actions">
+    <form method="post" action="{% url 'item_like' feedback.kind feedback.item.pk %}">{% csrf_token %}
+      <button class="button {% if feedback.liked %}on{% else %}plain{% endif %}" aria-pressed="{{ feedback.liked|yesno:'true,false' }}">{% if feedback.liked %}Liked{% else %}Like{% endif %} ({{ feedback.like_count }})</button></form>
+  </div>
+  <h2>Comments ({{ feedback.comments|length }})</h2>
+  <form method="post" action="{% url 'item_comment' feedback.kind feedback.item.pk %}" class="form">
+    {% csrf_token %}
+    <div><label for="item-comment">Add a comment</label><textarea id="item-comment" name="body" rows="3" maxlength="1000" required placeholder="For example: Thank you, I learned something new."></textarea></div>
+    <button class="button">Post comment</button>
+  </form>
+  {% for comment in feedback.comments %}
+    <div class="comment" id="comment-{{ comment.pk }}">
+      <p class="meta"><a href="{% url 'member_stories' comment.user.pk %}"><strong>{{ comment.user.username }}</strong></a>, {{ comment.created_at|timesince }} ago</p>
+      <p>{{ comment.body|linebreaksbr }}</p>
+      <div class="actions">
+        {% if user == comment.user or perms.community.change_report %}
+          <form method="post" action="{% url 'item_comment_delete' comment.pk %}" data-confirm="Delete this comment?">{% csrf_token %}<button class="linklike meta">Delete</button></form>
+        {% endif %}
+        {% if user != comment.user %}<a class="meta" href="{% url 'report_item_comment' comment.pk %}">Report</a>{% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p class="muted">No comments yet.</p>
+  {% endfor %}
+</section>

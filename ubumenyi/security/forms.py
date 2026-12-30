@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 
 from culture.forms import SignUpForm
 
+from . import admin_code as codes
 from .throttle import client_ip, login_blocked
 
 
@@ -27,10 +28,42 @@ class AdminLoginForm(BlockedMessage, AdminAuthenticationForm):
 
 
 class MemberSignUpForm(SignUpForm):
+    role = forms.ChoiceField(
+        label="I am joining as a", widget=forms.RadioSelect,
+        choices=[
+            ("student", "Student: learn, comment and like"),
+            ("teacher", "Teacher: add lessons, content and live sessions"),
+            ("agent", "Agent: invite people, add stories, pictures and events"),
+            ("shareholder", "Shareholder: see site numbers, take reports, send ideas"),
+            ("admin", "Admin: check and publish content, see members (needs the admin code)"),
+        ],
+        help_text="Teacher, agent and shareholder start after the site owner approves them.",
+        error_messages={"required": "Choose who you are joining as."},
+    )
+    admin_code = forms.CharField(
+        label="Admin code", required=False, strip=True, max_length=200,
+        widget=forms.PasswordInput(attrs={"autocomplete": "off"}),
+        help_text="Only for Admin. Leave it empty for every other role.",
+    )
     consent = forms.BooleanField(
         label="I have read the privacy notice and I agree",
         error_messages={"required": "Please accept the privacy notice to join."},
     )
+
+    def __init__(self, *args, request=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.request = request
+        # The code belongs right under the role it is for.
+        self.order_fields(["username", "email", "password1", "password2", "role",
+                           "admin_code", "consent"])
+
+    def clean(self):
+        data = super().clean()
+        if data.get("role") == "admin":
+            problem = codes.refusal(self.request, data.get("admin_code", ""))
+            if problem:
+                self.add_error("admin_code", problem)
+        return data
 
 
 class CodeForm(forms.Form):

@@ -43,7 +43,8 @@ class Pillar(models.Model):
 
 
 class Course(models.Model):
-    SUBJECTS = [("kinyarwanda", "Kinyarwanda"), ("culture", "Culture")]
+    SUBJECTS = [("kinyarwanda", "Kinyarwanda"), ("culture", "Culture"),
+                ("ikeshamvugo", "Ikeshamvugo")]
 
     title = models.CharField(max_length=100)
     slug = models.SlugField(max_length=110, unique=True)
@@ -60,6 +61,8 @@ class Course(models.Model):
         return self.title
 
     def get_absolute_url(self):
+        if self.subject == "ikeshamvugo":
+            return reverse("ikeshamvugo")
         return reverse("course_detail", args=[self.slug])
 
 
@@ -133,6 +136,9 @@ class Phrase(models.Model):
     lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="phrases")
     kinyarwanda = models.CharField(max_length=150)
     english = models.CharField(max_length=150)
+    instead_of = models.CharField(
+        "do not say", max_length=150, blank=True,
+        help_text="Ikeshamvugo: the everyday word this one replaces (ntibavuga).")
     note = models.CharField(max_length=200, blank=True)
     audio = models.FileField(
         upload_to=phrase_audio_file, blank=True,

@@ -6,6 +6,7 @@ import time
 import zipfile
 from datetime import timedelta
 from pathlib import Path
+from unittest import skipUnless
 
 import pyotp
 from django.contrib.auth.models import Group, User
@@ -13,6 +14,7 @@ from django.core import mail
 from django.core.mail.backends.base import BaseEmailBackend
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
+from django.db import connection
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -20,6 +22,7 @@ from PIL import Image
 
 from community.models import Comment, ForumTopic
 from culture.models import CulturalProfile, CulturalStory, Event
+from portal.models import Membership
 from learn.models import Course, Lesson
 
 from .models import Attempt, AuditEvent, TwoFactor
@@ -27,8 +30,10 @@ from .testing import PASSWORD, login_verified
 
 
 def make_user(name="keza", **extra):
-    return User.objects.create_user(
+    user = User.objects.create_user(
         username=name, password=PASSWORD, email=f"{name}@example.com", **extra)
+    Membership.objects.create(user=user)  # already chose to be a student
+    return user
 
 
 def try_login(client, password=PASSWORD, username="keza", ip="10.0.0.1", url="login"):
@@ -100,7 +105,7 @@ class LoginProtectionTests(TestCase):
 class SignUpTests(TestCase):
     def data(self, **changes):
         data = {"username": "keza", "email": "keza@example.com", "password1": PASSWORD,
-                "password2": PASSWORD, "consent": "on"}
+                "password2": PASSWORD, "consent": "on", "role": "student"}
         data.update(changes)
         return data
 
@@ -130,7 +135,7 @@ class SignUpTests(TestCase):
         response = self.client.post(
             reverse("login"), {"username": "keza", "password": PASSWORD}, follow=True)
         self.assertEqual(response.redirect_chain[-1][0], reverse("dashboard"))
-        self.assertContains(response, "User account")
+        self.assertContains(response, "Student account")
         self.assertEqual(self.client.get(reverse("manage_home")).status_code, 403)
 
     def test_an_old_link_cannot_bring_back_a_blocked_account(self):
@@ -422,7 +427,7 @@ class UploadTests(TestCase):
         settings = override_settings(MEDIA_ROOT=self.media.name)
         settings.enable()
         self.addCleanup(settings.disable)
-        self.client.force_login(make_user())
+        login_verified(self.client, make_user("teacher", is_staff=True))  # may add stories
 
     def publish(self, **files):
         return self.client.post(reverse("my_story_create"), {
@@ -457,6 +462,7 @@ class UploadTests(TestCase):
         self.assertRegex(name, r"^[0-9a-f]{32}$")
 
 
+@skipUnless(connection.vendor == "sqlite", "the backup command is for SQLite")
 class BackupTests(TransactionTestCase):
     def test_backup_holds_the_database_and_uploads_and_is_private(self):
         with tempfile.TemporaryDirectory() as media, tempfile.TemporaryDirectory() as target:
@@ -569,7 +575,8 @@ class MailServerDownTests(TestCase):
         with self.assertLogs("security", "ERROR") as log:
             response = self.client.post(reverse("signup"), {
                 "username": "ineza", "email": "ineza@example.com",
-                "password1": PASSWORD, "password2": PASSWORD, "consent": "on"})
+                "password1": PASSWORD, "password2": PASSWORD, "consent": "on",
+                "role": "student"})
         self.assertRedirects(response, reverse("signup_done"))
         self.assertIn("email", log.output[0].lower())
 

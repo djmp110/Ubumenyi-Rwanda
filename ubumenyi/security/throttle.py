@@ -1,5 +1,6 @@
 """Counting tries, so passwords cannot be guessed and nobody can flood the site."""
 from datetime import timedelta
+from ipaddress import ip_address
 
 from django.conf import settings
 from django.utils import timezone
@@ -12,6 +13,11 @@ LOGIN_WINDOW = 15 * 60
 def client_ip(request):
     if request is None:
         return ""
+    if settings.CLIENT_IP_HEADER:
+        try:
+            return str(ip_address(request.META.get(settings.CLIENT_IP_HEADER, "").strip()))
+        except ValueError:
+            pass  # missing or not an address
     proxies = settings.TRUSTED_PROXIES
     if proxies:
         chain = [p.strip() for p in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")

@@ -13,6 +13,7 @@ from culture.models import Country, CulturalStory, Event, MediaItem, Proverb, Ta
 from learn import starter_chapters as chapters
 from learn import starter_content as content
 from learn import starter_culture as culture
+from learn import starter_ikeshamvugo as ikeshamvugo
 from learn.models import Course, Lesson, Phrase, Pillar, Question
 
 
@@ -58,9 +59,16 @@ class Command(BaseCommand):
         parser.add_argument(
             "--author", help="Also add three sample stories under this existing username.",
         )
+        parser.add_argument(
+            "--only-if-empty", action="store_true",
+            help="Do nothing when there are already courses, so deleted samples stay deleted.",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if options.get("only_if_empty") and Course.objects.exists():
+            call_command("setup_roles", verbosity=0)  # keep the roles up to date
+            return
         author = None
         if options.get("author"):
             author = User.objects.filter(username=options["author"]).first()
@@ -72,6 +80,7 @@ class Command(BaseCommand):
         self.load_courses()
         self.load_pillars()
         self.load_neighbours()
+        self.load_ikeshamvugo()
         call_command("setup_roles", verbosity=0)
         self.load_events()
         self.load_pictures()
@@ -193,6 +202,28 @@ class Command(BaseCommand):
             })
             if created:
                 self.add_questions(lesson, questions)
+
+    def load_ikeshamvugo(self):
+        """The special words, one chapter for each topic."""
+        slug, title, description = ikeshamvugo.COURSE
+        course, _ = Course.objects.get_or_create(slug=slug, defaults={
+            "title": title, "description": description, "subject": "ikeshamvugo",
+            "order": Course.objects.count() + 1,
+            "pillar": Pillar.objects.filter(slug="language").first(),
+        })
+        for number, (lesson_slug, name, name_rw, intro, sources, words) in \
+                enumerate(ikeshamvugo.TOPICS, 1):
+            lesson, created = Lesson.objects.get_or_create(
+                course=course, slug=lesson_slug,
+                defaults={"title": name, "title_rw": name_rw, "order": number, "intro": intro,
+                          "sources": "\n".join(sources), "status": "published"},
+            )
+            if created:
+                Phrase.objects.bulk_create([
+                    Phrase(lesson=lesson, kinyarwanda=say, english=meaning,
+                           instead_of=instead_of, note=note, order=position)
+                    for position, (say, meaning, instead_of, note) in enumerate(words)
+                ])
 
     def load_pictures(self):
         """Pictures, videos, sounds and books for pillars, chapters, countries and events."""

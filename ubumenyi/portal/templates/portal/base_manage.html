@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block body_class %}area-admin{% endblock %}
-{% block area_name %} admin{% endblock %}
+{% block brand_sub %}Admin portal{% endblock %}
 {% block content %}
 <div class="wrap portal">
   <nav class="side" aria-label="Admin portal">
@@ -8,21 +8,52 @@
     {% with page=request.resolver_match.url_name %}
     <ul>
       <li><a href="{% url 'manage_home' %}" {% if page == "manage_home" %}aria-current="page"{% endif %}>Overview</a></li>
-      {% if perms.learn.change_lesson %}<li><a href="{% url 'manage_chapters' %}" {% if "chapter" in page %}aria-current="page"{% endif %}>Chapters</a></li>{% endif %}
-      {% if perms.culture.change_mediaitem %}<li><a href="{% url 'manage_media' %}" {% if "media" in page %}aria-current="page"{% endif %}>Library</a></li>{% endif %}
-      {% if perms.learn.change_livesession %}<li><a href="{% url 'manage_sessions' %}" {% if "session" in page %}aria-current="page"{% endif %}>Live sessions</a></li>{% endif %}
-      {% if perms.culture.change_event %}<li><a href="{% url 'manage_events' %}" {% if "event" in page %}aria-current="page"{% endif %}>Events</a></li>{% endif %}
-      {% if perms.culture.change_country %}<li><a href="{% url 'manage_countries' %}" {% if "countr" in page %}aria-current="page"{% endif %}>Countries</a></li>{% endif %}
-      {% if perms.culture.change_proverb %}<li><a href="{% url 'manage_proverbs' %}" {% if "proverb" in page %}aria-current="page"{% endif %}>Proverbs</a></li>{% endif %}
-      {% if perms.community.change_report %}<li><a href="{% url 'manage_reports' %}" {% if "report" in page %}aria-current="page"{% endif %}>Reports</a></li>{% endif %}
-      {% if user.is_superuser %}
-        <li><a href="{% url 'manage_users' %}" {% if "user" in page %}aria-current="page"{% endif %}>Users and roles</a></li>
-        <li><a href="{% url 'manage_certificates' %}" {% if "certificate" in page %}aria-current="page"{% endif %}>Certificates</a></li>
+      {% if perms.learn.change_lesson or perms.culture.change_mediaitem or perms.culture.change_event or perms.culture.change_country or perms.culture.change_proverb %}
+      <li>
+        <details class="drop">
+          <summary{% if "chapter" in page or "sound" in page or "media" in page or "event" in page or "countr" in page or "proverb" in page or "example" in page %} class="here"{% endif %}>Content</summary>
+          <ul>
+            {% if perms.learn.change_lesson %}<li><a href="{% url 'manage_chapters' %}" {% if "chapter" in page %}aria-current="page"{% endif %}>Chapters</a></li>{% endif %}
+            {% if perms.learn.change_lesson %}<li><a href="{% url 'manage_sounds' %}" {% if "sound" in page %}aria-current="page"{% endif %}>Word sounds</a></li>{% endif %}
+            {% if perms.culture.change_mediaitem %}<li><a href="{% url 'manage_media' %}" {% if "media" in page %}aria-current="page"{% endif %}>Library</a></li>{% endif %}
+            {% if perms.culture.change_event %}<li><a href="{% url 'manage_events' %}" {% if "event" in page %}aria-current="page"{% endif %}>Events</a></li>{% endif %}
+            {% if perms.culture.change_country %}<li><a href="{% url 'manage_countries' %}" {% if "countr" in page %}aria-current="page"{% endif %}>Countries</a></li>{% endif %}
+            {% if perms.culture.change_proverb %}<li><a href="{% url 'manage_proverbs' %}" {% if "proverb" in page %}aria-current="page"{% endif %}>Proverbs</a></li>{% endif %}
+            <li><a href="{% url 'my_story_create' %}">Add a story</a></li>
+            <li><a href="{% url 'manage_examples' %}" {% if "example" in page %}aria-current="page"{% endif %}>Examples</a></li>
+          </ul>
+        </details>
+      </li>
       {% endif %}
-      {% if perms.security.view_auditevent %}<li><a href="{% url 'manage_activity' %}" {% if page == "manage_activity" %}aria-current="page"{% endif %}>Activity record</a></li>{% endif %}
+      {% if perms.learn.change_livesession or perms.community.change_report %}
+      <li>
+        <details class="drop">
+          <summary{% if "session" in page or "report" in page or "suggestion" in page %} class="here"{% endif %}>Community</summary>
+          <ul>
+            {% if perms.learn.change_livesession %}<li><a href="{% url 'manage_sessions' %}" {% if "session" in page %}aria-current="page"{% endif %}>Live sessions</a></li>{% endif %}
+            {% if perms.community.change_report %}<li><a href="{% url 'manage_reports' %}" {% if "report" in page %}aria-current="page"{% endif %}>Reports</a></li>
+            <li><a href="{% url 'manage_suggestions' %}" {% if "suggestion" in page %}aria-current="page"{% endif %}>Suggestions</a></li>{% endif %}
+          </ul>
+        </details>
+      </li>
+      {% endif %}
+      {% if user.is_superuser or perms.security.view_auditevent %}
+      <li>
+        <details class="drop">
+          <summary{% if "user" in page or "certificate" in page or "member" in page or page == "site_numbers" or page == "manage_activity" %} class="here"{% endif %}>People and records</summary>
+          <ul>
+            {% if perms.community.change_report %}<li><a href="{% url 'member_list' %}">Members</a></li>
+            <li><a href="{% url 'site_numbers' %}" {% if page == "site_numbers" %}aria-current="page"{% endif %}>Site numbers</a></li>{% endif %}
+            {% if user.is_superuser %}<li><a href="{% url 'manage_users' %}" {% if "user" in page %}aria-current="page"{% endif %}>Users and roles</a></li>{% endif %}
+            {% if user.is_superuser %}<li><a href="{% url 'manage_certificates' %}" {% if "certificate" in page %}aria-current="page"{% endif %}>Certificates</a></li>{% endif %}
+            {% if perms.security.view_auditevent %}<li><a href="{% url 'manage_activity' %}" {% if page == "manage_activity" %}aria-current="page"{% endif %}>Activity record</a></li>{% endif %}
+            {% if user.is_superuser %}<li><a href="{% url 'admin:index' %}">Advanced settings</a></li>{% endif %}
+          </ul>
+        </details>
+      </li>
+      {% endif %}
       <li><a href="{% url 'account' %}">Account and security</a></li>
       <li><a href="{% url 'home' %}">View the site</a></li>
-      {% if user.is_superuser %}<li><a href="{% url 'admin:index' %}">Advanced settings</a></li>{% endif %}
     </ul>
     {% endwith %}
   </nav>

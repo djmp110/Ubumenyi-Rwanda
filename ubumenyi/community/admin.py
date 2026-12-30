@@ -24,9 +24,9 @@ class ReportAdmin(admin.ModelAdmin):
     list_filter = ("resolved", "reason")
     actions = [hide_reported_content, dismiss_reports]
     fields = ("reporter", "reason", "details", "created_at", "story", "comment", "topic",
-              "reply", "reported_message", "resolved")
+              "reply", "item_comment", "reported_message", "resolved")
     readonly_fields = ("reporter", "reason", "details", "created_at", "story", "comment",
-                       "topic", "reply", "reported_message")
+                       "topic", "reply", "item_comment", "reported_message")
 
     def has_add_permission(self, request):
         return False

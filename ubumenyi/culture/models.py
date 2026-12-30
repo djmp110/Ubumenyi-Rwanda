@@ -182,6 +182,8 @@ class CulturalStory(models.Model):
     tags = models.ManyToManyField(Tag, blank=True, related_name="stories")
     views = models.PositiveIntegerField(default=0)
     is_hidden = models.BooleanField(default=False, help_text="Hidden by a moderator.")
+    is_waiting = models.BooleanField(
+        default=False, help_text="Sent by an agent. An admin has not checked it yet.")
 
     objects = StoryQuerySet.as_manager()
 
@@ -225,6 +227,8 @@ class Event(models.Model):
     )
     interested = models.ManyToManyField(User, blank=True, related_name="interested_events")
     is_hidden = models.BooleanField(default=False)
+    is_waiting = models.BooleanField(
+        default=False, help_text="Sent by an agent. An admin has not checked it yet.")
 
     class Meta:
         ordering = ["starts_at"]
@@ -330,3 +334,14 @@ class SavedItem(models.Model):
 def create_cultural_profile(sender, instance, created, **kwargs):
     if created:
         CulturalProfile.objects.create(user=instance)
+
+
+class StoredFile(models.Model):
+    """One uploaded file, when files are kept in the database (see culture/storage.py)."""
+
+    name = models.CharField(max_length=255, unique=True)
+    content = models.BinaryField()
+    size = models.PositiveBigIntegerField()
+
+    def __str__(self):
+        return self.name

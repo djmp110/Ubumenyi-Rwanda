@@ -6,4 +6,5 @@ class SecurityConfig(AppConfig):
     name = "security"
 
     def ready(self):
+        from . import admin_code  # noqa: F401  (registers its server check)
         from . import signals  # noqa: F401  (connects the login records)

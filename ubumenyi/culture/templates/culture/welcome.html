@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block body_class %}home{% endblock %}
+{% block content %}
+{% include "culture/_hero.html" %}
+<div class="wide">
+  {% if paths %}{% include "culture/_paths.html" %}{% endif %}
+</div>
+<section class="cta-band">
+  <h2>Ready to learn and celebrate Rwandan culture?</h2>
+  <p>Join as a student, teacher, agent or shareholder. You need an account to open the lessons.</p>
+  <a class="button gold" href="{% url 'signup' %}">Create your free account</a>
+  <p class="cta-small">Already a member? <a href="{% url 'login' %}">Sign in</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "portal/base_user.html" %}
+{% load examples %}
+{% block title %}Suggestions{% endblock %}
+{% block portal %}
+<h1>Suggestions</h1>
+<p>What should Ubumenyi do better? The admins read every suggestion.</p>
+{% see_example "suggestion" %}
+<form method="post" class="form wide">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <button class="button">Send</button>
+</form>
+{% if mine %}
+<section class="section">
+  <div class="section-head"><h2>You sent</h2></div>
+  <ul class="rows">{% for item in mine %}<li><span>{{ item.text|linebreaksbr }}</span><span class="meta">{{ item.created_at|date:"j F Y" }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

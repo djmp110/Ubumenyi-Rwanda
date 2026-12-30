@@ -1,6 +1,6 @@
 {% autoescape off %}/* Offline support. Only the files below and chapters the learner saves are kept.
    Pages with personal information are never stored on the device. */
-var SHELL = "ubumenyi-shell-v4";
+var SHELL = "ubumenyi-shell-v7";
 var SAVED = "ubumenyi-saved";
 var FILES = ["/offline/"{% for url in shell %}, "{{ url|escapejs }}"{% endfor %}];
 

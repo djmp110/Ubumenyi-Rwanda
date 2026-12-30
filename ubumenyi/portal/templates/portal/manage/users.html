@@ -2,6 +2,7 @@
 {% block title %}Users and roles{% endblock %}
 {% block portal %}
 <h1>Users and roles</h1>
+<p class="filters-links"><a href="{% url 'manage_users' %}" {% if not asked %}aria-current="true"{% endif %}>Everyone</a> <a href="{% url 'manage_users' %}?asked=1" {% if asked %}aria-current="true"{% endif %}>Role requests</a></p>
 <form class="filters">
   <div><label for="q">Name or email</label><input type="search" id="q" name="q" value="{{ query }}"></div>
   <button class="button plain">Search</button>
@@ -12,7 +13,8 @@
       <div><strong>{{ person.username }}</strong><div class="meta">{{ person.email }}</div></div>
       <div class="actions">
         {% if not person.is_active %}<span class="status draft">Cannot sign in</span>{% endif %}
-        <span class="status">{% if person.is_superuser %}Owner{% else %}{% for group in person.groups.all %}{{ group.name }}{% empty %}User{% endfor %}{% endif %}</span>
+        <span class="status">{% if person.is_superuser %}Owner{% else %}{% for group in person.groups.all %}{{ group.name }}{% empty %}{% if person.membership.role == "agent" or person.membership.role == "shareholder" %}{{ person.membership.get_role_display }}{% else %}Student{% endif %}{% endfor %}{% endif %}</span>
+        {% if person.membership.wanted %}<span class="status submitted">Asks to be: {{ person.membership.get_wanted_display }}</span>{% endif %}
         <a class="button plain small" href="{% url 'manage_user' person.pk %}">Manage</a>
       </div>
     </li>

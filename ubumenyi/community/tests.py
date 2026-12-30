@@ -3,6 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from culture.models import CulturalStory
+from security.testing import as_member
 from .models import (
     Bookmark, Comment, Follow, ForumReply, ForumTopic, Like, Message, Notification, Report,
 )
@@ -212,6 +213,7 @@ class ForumTests(Base):
         self.assertFalse(ForumReply.objects.exists())
 
     def test_a_hidden_discussion_cannot_be_opened(self):
+        as_member(self.client)
         topic = self.topic(is_hidden=True)
         self.assertEqual(self.client.get(topic.get_absolute_url()).status_code, 404)
 

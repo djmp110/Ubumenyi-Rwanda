@@ -1,0 +1,13 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Examples{% endblock %}
+{% block portal %}
+<h1>How to add content</h1>
+<p>One example of each kind. Use it as a guide, and write your own words and your own files.</p>
+{% for example, may_add in examples %}
+<section class="section example-block">
+  <div class="section-head"><h2>{{ example.name }}</h2>{% if may_add and example.add %}<a class="button plain small" href="{% url example.add %}">Add one</a>{% endif %}</div>
+  <dl class="example-list">{% for field, label, value in example.fields %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+  <p class="muted">{{ example.tip }}</p>
+</section>
+{% endfor %}
+{% endblock %}

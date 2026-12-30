@@ -1,7 +1,6 @@
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 
 from . import media
@@ -19,6 +18,5 @@ urlpatterns = [
     path("learn/", include("learn.urls")),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, view=media.serve,
-                          document_root=settings.MEDIA_ROOT)
+urlpatterns.append(re_path(r"^%s(?P<path>.*)$" % settings.MEDIA_URL.lstrip("/"),
+                           media.uploaded, name="uploaded_file"))

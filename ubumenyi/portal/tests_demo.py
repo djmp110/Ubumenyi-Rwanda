@@ -12,9 +12,11 @@ from django.urls import reverse
 from community.models import ForumTopic, Message, Report
 from culture.models import CulturalStory, Event, MediaItem, SavedItem
 from learn.models import Certificate, Lesson, LiveSession, Note
+from portal.models import Membership, Suggestion
 from security.testing import login_verified
 
-NAMES = ["demo_learner", "demo_friend", "demo_teacher", "demo_admin"]
+NAMES = ["demo_learner", "demo_friend", "demo_teacher", "demo_admin", "demo_agent",
+         "demo_shareholder"]
 
 
 def run(*args):
@@ -46,6 +48,27 @@ class DemoTests(TestCase):
         self.assertEqual(roles["demo_learner"], (False, False, []))
         self.assertEqual(roles["demo_teacher"], (True, False, ["Teacher"]))
         self.assertEqual(roles["demo_admin"], (True, False, ["Content admin"]))
+
+    def test_every_role_has_an_account_ready_to_use(self):
+        run()
+        roles = {m.user.username: m.role for m in Membership.objects.select_related("user")}
+        self.assertEqual(roles, {
+            "demo_learner": "student", "demo_friend": "student", "demo_teacher": "teacher",
+            "demo_admin": "admin", "demo_agent": "agent", "demo_shareholder": "shareholder"})
+        for name, page in [("demo_learner", "dashboard"), ("demo_agent", "agent_invite"),
+                           ("demo_shareholder", "site_numbers")]:
+            with self.subTest(name=name):
+                self.client.force_login(User.objects.get(username=name))
+                self.assertEqual(self.client.get(reverse(page)).status_code, 200)
+
+    def test_the_agent_and_the_shareholder_have_examples(self):
+        run()
+        agent = User.objects.get(username="demo_agent")
+        self.assertTrue(CulturalStory.objects.filter(user=agent, is_waiting=True).exists())
+        self.assertTrue(Event.objects.filter(created_by=agent, is_waiting=True).exists())
+        self.assertTrue(MediaItem.objects.filter(author=agent, status="submitted").exists())
+        self.assertTrue(Membership.objects.filter(invited_by=agent).exists())
+        self.assertTrue(Suggestion.objects.filter(user__username="demo_shareholder").exists())
 
     def test_passwords_differ_every_time(self):
         first, second = passwords(run()), passwords(run())
@@ -82,7 +105,7 @@ class DemoTests(TestCase):
         def counts():
             return [m.objects.count() for m in (
                 User, CulturalStory, ForumTopic, LiveSession, Note, SavedItem, Certificate,
-                Message, Event, Lesson, MediaItem, Report)]
+                Message, Event, Lesson, MediaItem, Report, Membership, Suggestion)]
         before = counts()
         run()
         self.assertEqual(counts(), before)

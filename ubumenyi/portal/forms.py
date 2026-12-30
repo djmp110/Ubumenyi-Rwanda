@@ -1,13 +1,16 @@
 from datetime import timedelta
 
 from django import forms
+from django.core.validators import FileExtensionValidator
 from django.utils import timezone
 from django.utils.text import slugify
 
 from culture.forms import EventForm
-from culture.models import Country, MediaItem, Proverb, validate_picture
-from learn.models import Lesson, LiveSession, Phrase, Question
-from security.uploads import clean_photo
+from culture.models import Country, MediaItem, Proverb
+from learn.models import AUDIO_TYPES, Lesson, LiveSession, Phrase, Question
+from security.uploads import clean_photo, validate_audio, validate_picture
+
+from .models import Suggestion
 
 
 class PhotoFields:
@@ -63,9 +66,20 @@ QuestionFormSet = forms.inlineformset_factory(
 
 PhraseFormSet = forms.inlineformset_factory(
     Lesson, Phrase, extra=3, can_delete=True,
-    fields=["kinyarwanda", "english", "note", "audio"],
-    labels={"note": "Note (how or when it is used)", "audio": "Recording of the word"},
+    fields=["kinyarwanda", "english", "instead_of", "note", "audio"],
+    labels={"instead_of": "Do not say (only for Ikeshamvugo)",
+            "note": "Note (how or when it is used)", "audio": "Recording of the word"},
 )
+
+
+class SoundForm(forms.Form):
+    """The recording of one word."""
+
+    audio = forms.FileField(
+        label="Or choose a sound file (MP3, OGG, WAV or M4A)",
+        validators=[FileExtensionValidator(AUDIO_TYPES), validate_audio],
+        error_messages={"required": "Record the word or choose a file first."},
+        widget=forms.FileInput(attrs={"accept": ".mp3,.ogg,.wav,.m4a,audio/*"}))
 
 
 class ProverbForm(forms.ModelForm):
@@ -89,12 +103,41 @@ class MediaForm(forms.ModelForm):
             file = data.get(name)
             if is_photo and file and not getattr(file, "_committed", False):
                 try:
-                    validate_picture(file)
+                    validate_picture(file)  # refuse first, then remove hidden details
                 except forms.ValidationError as error:
                     self.add_error(name, error)
                     continue
                 data[name] = clean_photo(file)
         return data
+
+
+class AgentPictureForm(forms.ModelForm):
+    """One picture for the library. An admin publishes it or sends it back."""
+
+    class Meta:
+        model = MediaItem
+        fields = ["title", "description", "country", "file", "credit"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 4}),
+                   "file": forms.FileInput(attrs={"accept": "image/*"})}
+        labels = {"file": "Picture"}
+        help_texts = {"file": "JPG, PNG or WebP, up to 10 MB."}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.kind = "picture"
+
+    def clean_file(self):
+        file = self.cleaned_data.get("file")
+        validate_picture(file)  # refuse first, then remove hidden details
+        return clean_photo(file)
+
+
+class SuggestionForm(forms.ModelForm):
+    class Meta:
+        model = Suggestion
+        fields = ["text"]
+        labels = {"text": "Your suggestion"}
+        widgets = {"text": forms.Textarea(attrs={"rows": 4})}
 
 
 def _date_time():
@@ -129,3 +172,15 @@ class CountryForm(PhotoFields, forms.ModelForm):
         model = Country
         fields = ["summary", "culture", "capital", "languages", "picture"]
         widgets = {"culture": forms.Textarea(attrs={"rows": 10})}
+
+
+class NewCountryForm(CountryForm):
+    class Meta(CountryForm.Meta):
+        fields = ["name", "region"] + CountryForm.Meta.fields
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        self.instance.slug = slugify(name)
+        if not self.instance.slug or Country.objects.filter(slug=self.instance.slug).exists():
+            raise forms.ValidationError("This country is already there, or the name is empty.")
+        return name

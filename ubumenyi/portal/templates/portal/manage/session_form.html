@@ -1,7 +1,9 @@
 {% extends "portal/base_manage.html" %}
+{% load examples %}
 {% block title %}Live session{% endblock %}
 {% block portal %}
 <h1>{% if session %}{{ session.title }}{% else %}Plan a live session{% endif %}</h1>
+{% if not session %}{% see_example "session" %}{% endif %}
 <form method="post" class="form">
   {% csrf_token %}
   {{ form.as_div }}

@@ -7,7 +7,7 @@
     <li>
       <div><strong>{{ event.title }}</strong><div class="meta">{{ event.starts_at|date:"j F Y" }}, {{ event.location }}, {{ event.people }} interested</div></div>
       <div class="actions">
-        {% if event.is_hidden %}<span class="status draft">Hidden</span>{% endif %}
+        {% if event.is_waiting %}<span class="status submitted">Waiting</span>{% elif event.is_hidden %}<span class="status draft">Hidden</span>{% endif %}
         <a class="button plain small" href="{% url 'manage_event_edit' event.pk %}">Edit</a>
         <form method="post" action="{% url 'manage_event_toggle' event.pk %}">{% csrf_token %}<button class="button plain small">{% if event.is_hidden %}Show{% else %}Hide{% endif %}</button></form>
       </div>

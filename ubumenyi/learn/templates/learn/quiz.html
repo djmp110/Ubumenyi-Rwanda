@@ -17,6 +17,7 @@
         {% else %}
           <p>{% if result.given %}You chose <span class="rw">{{ result.given }}</span>.{% else %}You did not answer.{% endif %} The answer is <span class="rw"><strong>{{ result.correct }}</strong></span>.</p>
         {% endif %}
+        {% if result.answer_sound %}<p><span class="rw" lang="rw">{{ result.word }}</span> <audio class="say" controls preload="none" src="{{ result.answer_sound }}" aria-label="Listen to {{ result.word }}"></audio></p>{% endif %}
         {% if result.explanation %}<p class="muted">{{ result.explanation }}</p>{% endif %}
       </div>
     {% endfor %}
@@ -30,6 +31,7 @@
       {% for question in questions %}
         <fieldset class="question">
           <legend>{{ question.prompt }}</legend>
+          {% if question.prompt_sound %}<audio class="say" controls preload="none" src="{{ question.prompt_sound }}" aria-label="Listen to {{ question.word }}"></audio>{% endif %}
           {% for choice in question.choices %}
             <label class="choice"><input type="radio" name="{{ question.key }}" value="{{ choice }}" required> {{ choice }}</label>
           {% endfor %}

@@ -1,0 +1,23 @@
+{% extends "portal/base_user.html" %}
+{% load examples %}
+{% block title %}Add a picture{% endblock %}
+{% block portal %}
+<h1>Add a picture</h1>
+<p>Send a picture of culture: a craft, a dance, a place or food. An admin checks it, then it appears in the library.</p>
+{% see_example "picture" %}
+<form method="post" enctype="multipart/form-data" class="form wide">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <button class="button">Send to the admin</button>
+</form>
+{% if mine %}
+<section class="section">
+  <div class="section-head"><h2>Pictures you sent</h2></div>
+  <ul class="rows">
+    {% for item in mine %}
+    <li><a href="{{ item.get_absolute_url }}">{{ item.title }}</a><span class="status {{ item.status }}">{% if item.status == "published" %}Published{% elif item.status == "submitted" %}Waiting{% else %}Sent back{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

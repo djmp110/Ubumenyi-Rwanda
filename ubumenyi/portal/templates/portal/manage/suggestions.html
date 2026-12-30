@@ -1,0 +1,13 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Suggestions{% endblock %}
+{% block portal %}
+<h1>Suggestions</h1>
+<ul class="rows">
+  {% for item in page %}
+    <li><div>{{ item.text|linebreaksbr }}<div class="meta">From {{ item.user.username }}, {{ item.created_at|date:"j F Y" }}</div></div></li>
+  {% empty %}
+    <li>No suggestions yet.</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}

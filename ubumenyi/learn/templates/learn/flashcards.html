@@ -8,10 +8,13 @@
   <div class="deck" data-deck>
     <p data-counter class="meta"></p>
     {% for phrase in phrases %}
+      <div class="card" data-card>
       <button type="button" class="flash" aria-pressed="false">
         <span class="front" lang="rw">{{ phrase.kinyarwanda }}</span>
-        <span class="back">{{ phrase.english }}</span>
+        <span class="back">{{ phrase.english }}{% if phrase.instead_of %}<span class="word-note">Do not say <span lang="rw">{{ phrase.instead_of }}</span></span>{% endif %}</span>
       </button>
+      {% include "learn/_sound.html" %}
+      </div>
     {% empty %}
       <p>This lesson has no words yet.</p>
     {% endfor %}

@@ -28,7 +28,8 @@ def build_questions(lesson, rng=None):
     questions = []
 
     for number, phrase in enumerate(lesson_phrases):
-        to_english = number % 2 == 0
+        # Ikeshamvugo is always asked the Rwandan way: what do you say instead?
+        to_english = number % 2 == 0 and not phrase.instead_of
         field = "english" if to_english else "kinyarwanda"
         correct = getattr(phrase, field)
         # A phrase that shares a word or a meaning would also be a right answer.
@@ -41,13 +42,22 @@ def build_questions(lesson, rng=None):
             continue
         choices = rng.sample(others, min(3, len(others))) + [correct]
         rng.shuffle(choices)
-        prompt = (
-            f"What does \u201c{phrase.kinyarwanda}\u201d mean?" if to_english
-            else f"How do you say \u201c{phrase.english}\u201d in Kinyarwanda?"
-        )
+        if phrase.instead_of:
+            prompt = (f"What do you say instead of \u201c{phrase.instead_of}\u201d, "
+                      f"meaning \u201c{phrase.english}\u201d?")
+        elif to_english:
+            prompt = f"What does \u201c{phrase.kinyarwanda}\u201d mean?"
+        else:
+            prompt = f"How do you say \u201c{phrase.english}\u201d in Kinyarwanda?"
+        sound = phrase.audio.url if phrase.audio else ""
         questions.append({
             "key": f"p{phrase.pk}", "prompt": prompt, "choices": choices,
             "correct": correct, "explanation": phrase.note,
+            "word": phrase.kinyarwanda,
+            # Before answering, only when the question itself shows the Kinyarwanda word:
+            # otherwise the sound would give the answer away.
+            "prompt_sound": sound if to_english else "",
+            "answer_sound": sound,
         })
 
     for written in lesson.questions.all():

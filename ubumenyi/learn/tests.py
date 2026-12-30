@@ -7,6 +7,8 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
+
+from portal.models import Membership
 from django.utils import timezone
 
 from .models import (
@@ -14,6 +16,7 @@ from .models import (
     Pillar, Question,
 )
 from .quiz import build_questions, record_result
+from security.testing import as_member
 
 
 def make_user(name):
@@ -94,14 +97,16 @@ class QuizPageTests(Base):
         self.assertEqual(LearnerStats.objects.get(user=user).points, 18)
 
     def test_unanswered_questions_count_as_wrong(self):
+        as_member(self.client)
         data = self.answers(4)
         only_one = dict(list(data.items())[:1])
         response = self.client.post(self.url("lesson_quiz"), only_one)
         self.assertEqual(response.context["percent"], 25)
 
-    def test_visitor_can_practise_without_anything_being_saved(self):
+    def test_a_visitor_must_log_in_to_take_a_quiz(self):
         response = self.client.post(self.url("lesson_quiz"), self.answers(4))
-        self.assertEqual(response.context["percent"], 100)
+        self.assertRedirects(response, f"/login/?next={self.url('lesson_quiz')}",
+                             fetch_redirect_response=False)
         self.assertEqual(LessonProgress.objects.count(), 0)
 
     def test_page_does_not_reveal_answers(self):
@@ -125,24 +130,28 @@ class StreakTests(Base):
 
 class PageTests(Base):
     def test_course_lesson_and_flashcards_show_the_words(self):
+        as_member(self.client)
         self.assertContains(self.client.get(reverse("learn_home")), "Kinyarwanda 1")
         self.assertContains(self.client.get(reverse("course_detail", args=["k1"])), "Greetings")
         self.assertContains(self.client.get(self.url("lesson_detail")), "Mwaramutse")
         self.assertContains(self.client.get(self.url("lesson_flashcards")), "Murakoze")
 
     def test_a_recording_can_be_played_on_the_lesson_page(self):
+        as_member(self.client)
         self.assertNotContains(self.client.get(self.url("lesson_detail")), "<audio")
         Phrase.objects.filter(kinyarwanda="Muraho").update(audio="phrases/muraho.mp3")
         response = self.client.get(self.url("lesson_detail"))
         self.assertContains(response, "/media/phrases/muraho.mp3")
 
     def test_dictionary_searches_both_languages(self):
+        as_member(self.client)
         for term, found in (("thank", "Murakoze"), ("mwara", "Good morning")):
             response = self.client.get(reverse("dictionary"), {"q": term})
             self.assertContains(response, found)
             self.assertEqual(len(response.context["phrases"]), 1)
 
     def test_leaderboard_is_ordered_by_points(self):
+        as_member(self.client)
         LearnerStats.objects.create(user=make_user("second"), points=5)
         LearnerStats.objects.create(user=make_user("first"), points=50)
         response = self.client.get(reverse("leaderboard"))
@@ -192,10 +201,12 @@ class DraftTests(ChapterBase):
         Phrase.objects.create(lesson=self.draft, kinyarwanda="Ibanga", english="Secretword")
 
     def test_a_draft_cannot_be_opened(self):
+        as_member(self.client)
         for name in ("lesson_detail", "lesson_quiz", "lesson_flashcards"):
             self.assertEqual(self.client.get(reverse(name, args=["h1", "secret"])).status_code, 404)
 
     def test_a_draft_does_not_leak_into_lists_or_search(self):
+        as_member(self.client)
         for url in (reverse("course_detail", args=["h1"]), reverse("dictionary"),
                     reverse("search") + "?q=Secret", self.pillar.get_absolute_url(), "/"):
             response = self.client.get(url)
@@ -218,9 +229,11 @@ class PillarTests(ChapterBase):
                 self.assertTrue(build_questions(chapter), f"{slug}: {chapter.slug} has no quiz")
 
     def test_a_pillar_lists_its_chapters(self):
+        as_member(self.client)
         self.assertContains(self.client.get(self.pillar.get_absolute_url()), "Kingdom")
 
     def test_a_chapter_can_be_read_in_kinyarwanda(self):
+        as_member(self.client)
         self.lesson.title_rw, self.lesson.body_rw = "Ubwami", "Inyandiko mu Kinyarwanda."
         self.lesson.save()
         response = self.client.get(self.lesson.get_absolute_url() + "?lang=rw")
@@ -228,11 +241,13 @@ class PillarTests(ChapterBase):
         self.assertNotContains(response, "Text about Kingdom.")
 
     def test_a_missing_translation_is_said_plainly(self):
+        as_member(self.client)
         response = self.client.get(self.lesson.get_absolute_url() + "?lang=rw")
         self.assertContains(response, "not yet been translated")
         self.assertContains(response, "Text about Kingdom.")
 
     def test_book_audio_and_video_are_offered(self):
+        as_member(self.client)
         Lesson.objects.filter(pk=self.lesson.pk).update(
             book="chapters/a.pdf", audio="chapters/b.mp3", video="chapters/c.mp4")
         response = self.client.get(self.lesson.get_absolute_url())
@@ -268,6 +283,7 @@ class DashboardAndCertificateTests(ChapterBase):
     def setUp(self):
         super().setUp()
         self.second = self.chapter("Independence", "independence")
+        Membership.objects.get_or_create(user=self.learner)
         self.client.force_login(self.learner)
 
     def claim(self, name="Keza Uwase"):
@@ -317,6 +333,7 @@ class LiveSessionTests(ChapterBase):
             join_url="https://meet.example.com/private-room")
 
     def test_the_joining_link_is_only_for_registered_members(self):
+        as_member(self.client)
         url = reverse("live_session_detail", args=[self.session.pk])
         self.assertNotContains(self.client.get(url), "private-room")
         self.client.force_login(self.learner)
@@ -340,6 +357,7 @@ class OfflineTests(ChapterBase):
             self.assertNotContains(response, private)
 
     def test_a_draft_has_no_saved_copy(self):
+        as_member(self.client)
         draft = self.chapter("Draft", "draft", status="draft")
         self.assertEqual(self.client.get(reverse("offline_lesson", args=[draft.pk])).status_code, 404)
 
@@ -347,7 +365,7 @@ class OfflineTests(ChapterBase):
         worker = self.client.get("/sw.js")
         self.assertEqual(worker["Content-Type"], "text/javascript; charset=utf-8")
         manifest = self.client.get("/manifest.webmanifest")
-        self.assertEqual(manifest.json()["name"], "Ubumenyi")
+        self.assertEqual(manifest.json()["name"], "Ubumenyi Hub")
         self.assertEqual(self.client.get("/offline/").status_code, 200)
 
     def test_every_file_kept_for_offline_use_exists(self):

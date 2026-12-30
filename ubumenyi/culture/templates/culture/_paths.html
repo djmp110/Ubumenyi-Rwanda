@@ -1,0 +1,20 @@
+{% load look %}
+<section class="paths">
+  <div class="centre-head">
+    <h2>Four paths into Rwandan culture</h2>
+    <p>Choose a path to begin. Each has chapters, quizzes and a certificate.</p>
+  </div>
+  <ul class="path-grid">
+    {% for pillar in paths %}
+      <li class="path-card p-{{ pillar.slug }}">
+        <a href="{{ pillar.get_absolute_url }}">
+          <span class="path-icon" aria-hidden="true">{{ pillar|path_icon }}</span>
+          <h3>{{ pillar.title }}</h3>
+          {% if pillar.title_rw %}<p class="rw" lang="rw">{{ pillar.title_rw }}</p>{% endif %}
+          <p>{{ pillar.description }}</p>
+          <span class="explore">Explore →</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>

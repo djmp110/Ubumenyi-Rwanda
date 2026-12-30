@@ -1,0 +1,37 @@
+{% extends "portal/base_manage.html" %}
+{% load examples %}
+{% load static %}
+{% block title %}Record: {{ word.kinyarwanda }}{% endblock %}
+{% block portal %}
+<p><a href="{% url 'manage_sounds' %}">All words</a></p>
+<h1>Record a word</h1>
+{% see_example "word" %}
+<div class="record-card">
+  <p class="record-word" lang="rw">{{ word.kinyarwanda }}</p>
+  <p class="record-meaning">{{ word.english }}</p>
+  {% if word.instead_of %}<p class="muted">Ikeshamvugo, said instead of <span lang="rw">{{ word.instead_of }}</span></p>{% endif %}
+  {% if word.note %}<p class="muted">{{ word.note }}</p>{% endif %}
+</div>
+{% if others %}<div class="note narrow-block"><p><strong>Careful:</strong> <span class="rw" lang="rw">{{ word.kinyarwanda }}</span> also means: {{ others|join:"; " }}. Say it the way you say it when it means "{{ word.english }}".</p></div>{% endif %}
+{% if word.audio %}<p><strong>The sound now</strong></p><audio controls preload="none" src="{{ word.audio.url }}"></audio>{% endif %}
+
+<div data-recorder hidden>
+  <div class="actions">
+    <button type="button" class="button" data-record>Start recording</button>
+    <button type="button" class="button plain" data-stop hidden>Stop</button>
+  </div>
+  <p data-state role="status">Press start, say the word once, then press stop.</p>
+  <audio controls data-preview hidden></audio>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="form">
+  {% csrf_token %}{{ form.as_div }}
+  <div class="actions">
+    <button class="button">Save and go to the next word</button>
+    {% if next_pk %}<a href="{% url 'manage_sound_record' next_pk %}">Skip this word</a>{% endif %}
+  </div>
+</form>
+{% if word.audio %}<form method="post" data-confirm="Remove this sound?">{% csrf_token %}<button class="linklike" name="remove" value="1">Remove this sound</button></form>{% endif %}
+<p class="muted">Record in a quiet room, with the microphone about a hand from your mouth.</p>
+<script src="{% static 'js/record.js' %}"></script>
+{% endblock %}

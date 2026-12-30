@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from security.testing import login_verified
+from security.testing import as_member, login_verified
 
 from .models import (
     Country, CulturalProfile, CulturalStory, Event, Proverb, Tag,
@@ -26,11 +26,19 @@ def make_story(user, title="The tortoise and the drum",
     return CulturalStory.objects.create(user=user, title=title, content=content, **extra)
 
 
+def teach(client, user):
+    """Make them a teacher and log them in: teachers may add content."""
+    user.is_staff = True
+    user.save()
+    login_verified(client, user)
+
+
 class OriginalProblemTests(TestCase):
     def test_member_stories_keeps_the_visitor_as_the_template_user(self):
+        viewer = as_member(self.client)
         owner = make_user("aline")
         response = self.client.get(reverse("member_stories", args=[owner.pk]))
-        self.assertFalse(response.context["user"].is_authenticated)
+        self.assertEqual(response.context["user"], viewer)
         self.assertEqual(response.context["member"], owner)
 
     def test_role_names_use_the_right_kinyarwanda_words(self):
@@ -52,7 +60,7 @@ class AccountTests(TestCase):
     def test_signup_creates_account_and_profile(self):
         response = self.client.post(reverse("signup"), {
             "username": "keza", "email": "keza@example.com",
-            "password1": PASSWORD, "password2": PASSWORD, "consent": "on",
+            "password1": PASSWORD, "password2": PASSWORD, "consent": "on", "role": "student",
         })
         self.assertRedirects(response, reverse("signup_done"))
         self.assertTrue(CulturalProfile.objects.filter(user__username="keza").exists())
@@ -72,6 +80,8 @@ class AccountTests(TestCase):
         self.assertIn("/password-reset/", mail.outbox[0].body)
 
     def test_members_page_does_not_show_email_addresses(self):
+        owner = User.objects.create_superuser("boss", "boss@example.com", PASSWORD)
+        login_verified(self.client, owner)
         make_user("keza", email="keza-private@example.com")
         response = self.client.get(reverse("member_list"))
         self.assertNotContains(response, "keza-private@example.com")
@@ -85,12 +95,14 @@ class StoryListTests(TestCase):
         return [s.title for s in response.context["page"].object_list]
 
     def test_search_matches_title_or_content(self):
+        as_member(self.client)
         make_story(self.author, title="Drum song")
         make_story(self.author, title="Basket making", content="How agaseke baskets are woven by hand.")
         response = self.client.get(reverse("story_list"), {"q": "agaseke"})
         self.assertEqual(self.titles(response), ["Basket making"])
 
     def test_filter_by_category_country_and_tag(self):
+        as_member(self.client)
         rwanda = Country.objects.create(name="Rwanda", slug="rwanda", region="east")
         match = make_story(self.author, title="Match", category="proverb", country=rwanda)
         match.tags.add(Tag.objects.create(name="wisdom", slug="wisdom"))
@@ -100,6 +112,7 @@ class StoryListTests(TestCase):
             self.assertEqual(self.titles(response), ["Match"], params)
 
     def test_list_is_split_into_pages_of_nine(self):
+        as_member(self.client)
         for number in range(11):
             make_story(self.author, title=f"Story {number}")
         first = self.client.get(reverse("story_list"))
@@ -108,6 +121,7 @@ class StoryListTests(TestCase):
         self.assertEqual(len(second.context["page"].object_list), 2)
 
     def test_hidden_story_is_left_out_for_other_people(self):
+        as_member(self.client)
         make_story(self.author, title="Hidden one", is_hidden=True)
         response = self.client.get(reverse("story_list"))
         self.assertEqual(self.titles(response), [])
@@ -118,6 +132,7 @@ class StoryPageTests(TestCase):
         self.author = make_user("aline")
 
     def test_hidden_story_opens_only_for_author_and_moderators(self):
+        as_member(self.client)
         story = make_story(self.author, is_hidden=True)
         url = reverse("story_detail", args=[story.pk])
         self.assertEqual(self.client.get(url).status_code, 404)
@@ -127,6 +142,7 @@ class StoryPageTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_opening_a_story_counts_one_view_per_visit(self):
+        as_member(self.client)
         story = make_story(self.author)
         url = reverse("story_detail", args=[story.pk])
         self.client.get(url)
@@ -136,7 +152,7 @@ class StoryPageTests(TestCase):
 
     def test_new_story_saves_tags_and_country(self):
         kenya = Country.objects.create(name="Kenya", slug="kenya", region="east")
-        self.client.force_login(self.author)
+        teach(self.client, self.author)
         self.client.post(reverse("my_story_create"), {
             "title": "Market day", "content": "A story about the Saturday market in town.",
             "category": "tradition", "country": kenya.pk, "tags": "Market, family, market",
@@ -178,6 +194,7 @@ class HomeTests(TestCase):
         self.assertEqual(self.client.get(reverse("home")).status_code, 200)
 
     def test_home_lists_courses_in_study_order(self):
+        as_member(self.client)
         from learn.models import Course
         # Alphabetical order is deliberately the opposite of study order.
         Course.objects.create(title="Apples", slug="apples", order=2)
@@ -203,11 +220,13 @@ class AfricaEventSearchTests(TestCase):
             name="Ghana", slug="ghana", region="west", summary="Home of kente cloth.")
 
     def test_country_page_lists_its_stories(self):
+        as_member(self.client)
         make_story(self.user, title="Kente colours", country=self.ghana)
         response = self.client.get(reverse("country_detail", args=["ghana"]))
         self.assertContains(response, "Kente colours")
 
     def test_events_page_shows_only_upcoming_events(self):
+        as_member(self.client)
         now = timezone.now()
         Event.objects.create(title="Past fair", starts_at=now - timedelta(days=3),
                              location="Huye", created_by=self.user)
@@ -217,8 +236,8 @@ class AfricaEventSearchTests(TestCase):
         self.assertContains(response, "Coming fair")
         self.assertNotContains(response, "Past fair")
 
-    def test_member_can_add_an_event_and_mark_interest(self):
-        self.client.force_login(self.user)
+    def test_a_teacher_can_add_an_event_and_mark_interest(self):
+        teach(self.client, self.user)
         start = (timezone.localtime() + timedelta(days=5)).strftime("%Y-%m-%dT%H:%M")
         self.client.post(reverse("event_create"), {
             "title": "Dance night", "description": "Intore practice.",
@@ -231,6 +250,9 @@ class AfricaEventSearchTests(TestCase):
         self.assertEqual(event.interested.count(), 0)
 
     def test_search_finds_stories_members_and_countries(self):
+        # members are found only by an admin
+        login_verified(self.client, User.objects.create_superuser(
+            "boss", "boss@example.com", PASSWORD))
         make_story(self.user, title="Kente colours")
         response = self.client.get(reverse("search"), {"q": "kente"})
         self.assertContains(response, "Kente colours")

@@ -1,0 +1,28 @@
+{% extends "portal/base_manage.html" %}
+{% block title %}Word sounds{% endblock %}
+{% block portal %}
+<div class="section-head"><h1>Word sounds</h1>{% if first %}<a class="button" href="{% url 'manage_sound_record' first.pk %}">Start recording</a>{% endif %}</div>
+<p><strong>{{ recorded }} of {{ total }} words have a sound.</strong></p>
+<progress max="{{ total }}" value="{{ recorded }}"></progress>
+<p>Kinyarwanda uses tones that spelling does not show. Ask someone who speaks it well to say each word the way it sounds for its meaning. Learners then hear it wherever the word appears.</p>
+<form class="filters" method="get">
+  <div><label for="q">Find a word</label><input type="search" id="q" name="q" value="{{ q }}"></div>
+  <div><label for="show">Show</label>
+    <select id="show" name="show">
+      <option value="missing">Words without a sound</option>
+      <option value="all" {% if show == "all" %}selected{% endif %}>All words</option>
+    </select></div>
+  <button class="button plain">Show</button>
+</form>
+<ul class="rows">
+  {% for word in page %}
+    <li>
+      <div><strong class="rw" lang="rw">{{ word.kinyarwanda }}</strong><div class="meta">{{ word.english }} ({{ word.lesson.title }})</div></div>
+      <div class="actions">{% include "learn/_sound.html" with phrase=word %}<a class="button plain small" href="{% url 'manage_sound_record' word.pk %}">{% if word.audio %}Record again{% else %}Record{% endif %}</a></div>
+    </li>
+  {% empty %}
+    <li>{% if total %}No words here.{% else %}You have no words to record yet. Add words in your chapters first.{% endif %}</li>
+  {% endfor %}
+</ul>
+{% include "portal/manage/_pager.html" %}
+{% endblock %}

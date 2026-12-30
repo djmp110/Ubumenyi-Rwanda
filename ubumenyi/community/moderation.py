@@ -2,13 +2,13 @@
 from culture.models import CulturalStory
 from security import audit
 
-from .models import Comment, ForumReply, ForumTopic, Message
+from .models import Comment, ForumReply, ForumTopic, ItemComment, Message
 
 
 def targets(report):
     return ((CulturalStory, report.story_id), (Comment, report.comment_id),
             (ForumTopic, report.topic_id), (ForumReply, report.reply_id),
-            (Message, report.message_id))
+            (Message, report.message_id), (ItemComment, report.item_comment_id))
 
 
 def hide(request, report):

@@ -12,6 +12,9 @@ ROLES = {
         "learn.question": ALL,
         "learn.livesession": ("add", "change", "view"),
         "culture.mediaitem": ("add", "change", "view"),
+        "culture.event": ("add", "change", "view"),
+        "culture.country": ("add", "change", "view"),
+        "culture.proverb": ("add", "change", "view"),
     },
     "Content admin": {
         "learn.pillar": ALL,

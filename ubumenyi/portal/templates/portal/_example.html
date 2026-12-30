@@ -1,0 +1,8 @@
+<details class="example">
+  <summary>See an example: {% for example in examples %}{{ example.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</summary>
+  {% for example in examples %}
+    {% if examples|length > 1 %}<p class="example-name">{{ example.name }}</p>{% endif %}
+    <dl>{% for field, label, value in example.fields %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+    <p class="muted">{{ example.tip }}</p>
+  {% endfor %}
+</details>

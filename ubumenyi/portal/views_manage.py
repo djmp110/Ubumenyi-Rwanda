@@ -1,6 +1,6 @@
 """The admin portal. Each view says which role may open it, and every change is recorded."""
 from django.contrib import messages
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db.models import Count, Max, Q
 from django.http import Http404
@@ -11,16 +11,21 @@ from django.core.exceptions import PermissionDenied
 
 from community import moderation
 from community.models import Report
-from culture.models import Country, Event, MediaItem, Proverb
+from culture.models import Country, CulturalStory, Event, MediaItem, Proverb
 from learn.models import Certificate, Lesson, LiveSession
 from security import audit, mail
+from security.roles import is_moderator
 from security.models import AuditEvent, EmailVerification, TwoFactor
 from security.views import password_ok
 
+from . import numbers, tasks
 from .access import role_of, staff_page
+from .examples import EXAMPLES
+from .models import Membership, Suggestion
+from .roles import membership_of, role_key, set_role
 from .forms import (
-    ChapterForm, CountryForm, MediaForm, PhraseFormSet, ProverbForm, QuestionFormSet, SessionForm,
-    StaffEventForm,
+    ChapterForm, CountryForm, MediaForm, NewCountryForm, PhraseFormSet, ProverbForm,
+    QuestionFormSet, SessionForm, StaffEventForm,
 )
 
 
@@ -47,6 +52,11 @@ def _sessions(user):
     return everything if user.has_perm("learn.delete_livesession") else everything.filter(host=user)
 
 
+def _events(user):
+    everything = Event.objects.all()
+    return everything if is_moderator(user) else everything.filter(created_by=user)
+
+
 @staff_page()
 def home(request):
     user = request.user
@@ -57,6 +67,8 @@ def home(request):
             is_cancelled=False, starts_at__gte=timezone.now()).order_by("starts_at")[:5],
         "tiles": [("Your chapters", Lesson.objects.filter(author=user).count()),
                   ("Your library uploads", user.uploads.count())],
+        "tasks": tasks.tasks_for(user),
+        "task_intro": tasks.INTROS[tasks.role_of_page(user)],
     }
     if user.has_perm("learn.publish_lesson"):
         open_reports = Report.objects.filter(resolved=False).count()
@@ -64,9 +76,11 @@ def home(request):
             "waiting_chapters": Lesson.objects.filter(status="submitted")
             .select_related("course", "author"),
             "waiting_media": MediaItem.objects.filter(status="submitted").select_related("author"),
+            "waiting_stories": CulturalStory.objects.filter(is_waiting=True).select_related("user"),
+            "waiting_events": Event.objects.filter(is_waiting=True).select_related("created_by"),
             "open_reports": open_reports,
             "tiles": [
-                ("Users", User.objects.filter(is_staff=False, is_active=True).count()),
+                ("Users", numbers.people().filter(is_staff=False).count()),
                 ("Published chapters", Lesson.objects.published().count()),
                 ("Library items", MediaItem.objects.published().count()),
                 ("Open reports", open_reports),
@@ -74,6 +88,7 @@ def home(request):
         })
     if user.is_superuser:
         context["events"] = AuditEvent.objects.all()[:8]
+        context["role_requests"] = tasks.role_requests().count()
     return render(request, "portal/manage/home.html", context)
 
 
@@ -251,14 +266,14 @@ def session_cancel(request, pk):
 @staff_page("culture.change_event")
 def events(request):
     return render(request, "portal/manage/events.html", {
-        "page": _page(request, Event.objects.annotate(people=Count("interested"))
+        "page": _page(request, _events(request.user).annotate(people=Count("interested"))
                       .order_by("-starts_at")),
     })
 
 
 @staff_page("culture.change_event")
 def event_edit(request, pk=None):
-    event = get_object_or_404(Event, pk=pk) if pk else Event()
+    event = get_object_or_404(_events(request.user), pk=pk) if pk else Event()
     form = StaffEventForm(request.POST or None, request.FILES or None, instance=event)
     if request.method == "POST" and form.is_valid():
         event = form.save(commit=False)
@@ -270,15 +285,18 @@ def event_edit(request, pk=None):
         return redirect("manage_events")
     return render(request, "portal/manage/simple_form.html", {
         "form": form, "title": "Edit event" if pk else "New event", "back": "manage_events",
+        "example": "" if pk else "event",
     })
 
 
 @require_POST
 @staff_page("culture.change_event")
 def event_toggle(request, pk):
-    event = get_object_or_404(Event, pk=pk)
-    event.is_hidden = not event.is_hidden
-    event.save(update_fields=["is_hidden"])
+    event = get_object_or_404(_events(request.user), pk=pk)
+    if event.is_waiting and not is_moderator(request.user):
+        raise PermissionDenied
+    event.is_hidden, event.is_waiting = not event.is_hidden, False
+    event.save(update_fields=["is_hidden", "is_waiting"])
     audit.log(request, "event_hidden" if event.is_hidden else "event_shown", event.title)
     return redirect("manage_events")
 
@@ -293,16 +311,20 @@ def countries(request):
 
 
 @staff_page("culture.change_country")
-def country_edit(request, pk):
-    country = get_object_or_404(Country, pk=pk)
-    form = CountryForm(request.POST or None, request.FILES or None, instance=country)
+def country_edit(request, pk=None):
+    if not pk and not request.user.has_perm("culture.add_country"):
+        raise PermissionDenied
+    country = get_object_or_404(Country, pk=pk) if pk else Country()
+    kind = CountryForm if pk else NewCountryForm
+    form = kind(request.POST or None, request.FILES or None, instance=country)
     if request.method == "POST" and form.is_valid():
         form.save()
         audit.log(request, "country_saved", country.name)
         messages.success(request, "Saved.")
         return redirect("manage_countries")
     return render(request, "portal/manage/simple_form.html", {
-        "form": form, "title": country.name, "back": "manage_countries",
+        "form": form, "title": country.name if pk else "New country", "back": "manage_countries",
+        "example": "" if pk else "country",
     })
 
 
@@ -326,7 +348,50 @@ def proverb_edit(request, pk=None):
         return redirect("manage_proverbs")
     return render(request, "portal/manage/simple_form.html", {
         "form": form, "title": "Edit proverb" if pk else "New proverb",
-        "back": "manage_proverbs",
+        "back": "manage_proverbs", "example": "" if pk else "proverb",
+    })
+
+
+@staff_page()
+def examples(request):
+    return render(request, "portal/manage/examples.html", {
+        "examples": [(item, not item["needs"] or request.user.has_perm(item["needs"]))
+                     for item in EXAMPLES.values()],
+    })
+
+
+# What agents sent
+
+def _review(request, thing, action, kind):
+    if action not in ("approve", "refuse"):
+        raise Http404
+    thing.is_waiting = False
+    thing.is_hidden = action == "refuse"
+    thing.save(update_fields=["is_waiting", "is_hidden"])
+    audit.log(request, f"{kind}_{action}d", thing.title)
+    messages.success(request, f"\u201c{thing.title}\u201d was "
+                     + ("approved." if action == "approve" else "not accepted."))
+    return redirect("manage_home")
+
+
+@require_POST
+@staff_page("community.change_report")
+def story_review(request, pk, action):
+    story = get_object_or_404(CulturalStory, pk=pk, is_waiting=True)
+    return _review(request, story, action, "story")
+
+
+@require_POST
+@staff_page("community.change_report")
+def event_review(request, pk, action):
+    event = get_object_or_404(Event, pk=pk, is_waiting=True)
+    return _review(request, event, action, "event")
+
+
+@staff_page("community.change_report")
+def suggestions(request):
+    return render(request, "portal/manage/suggestions.html", {
+        "page": _page(request, Suggestion.objects.select_related("user")),
     })
 
 
@@ -336,7 +401,8 @@ def proverb_edit(request, pk=None):
 def reports(request):
     return render(request, "portal/manage/reports.html", {
         "page": _page(request, Report.objects.filter(resolved=False).select_related(
-            "reporter", "story", "comment__user", "topic", "reply__author", "message__sender")
+            "reporter", "story", "comment__user", "topic", "reply__author", "message__sender",
+            "item_comment__user", "item_comment__media", "item_comment__lesson")
             .order_by("-created_at")),
     })
 
@@ -359,17 +425,17 @@ def report_action(request, pk, action):
 
 # Users and roles: the owner only
 
-ROLES = [("user", "User"), ("Teacher", "Teacher"), ("Content admin", "Content admin")]
-
-
 @staff_page(owner_only=True)
 def users(request):
     query = request.GET.get("q", "").strip()
-    queryset = User.objects.prefetch_related("groups").order_by("username")
+    asked = request.GET.get("asked") == "1"
+    queryset = tasks.role_requests() if asked else User.objects.all()
+    queryset = queryset.select_related("membership").prefetch_related("groups").order_by(
+        "username")
     if query:
         queryset = queryset.filter(Q(username__icontains=query) | Q(email__icontains=query))
     return render(request, "portal/manage/users.html", {
-        "page": _page(request, queryset), "query": query,
+        "page": _page(request, queryset), "query": query, "asked": asked,
     })
 
 
@@ -380,7 +446,9 @@ def user_detail(request, pk):
         _change_user(request, person)
         return redirect("manage_user", pk=person.pk)
     return render(request, "portal/manage/user.html", {
-        "person": person, "role": role_of(person), "roles": ROLES,
+        "person": person, "role": role_of(person), "roles": Membership.ROLES,
+        "role_key": role_key(person), "wanted": getattr(membership_of(person), "wanted", ""),
+        "membership": membership_of(person),
         "locked": person == request.user or person.is_superuser,
         "has_two_factor": TwoFactor.objects.filter(
             user=person, confirmed_at__isnull=False).exists(),
@@ -394,16 +462,20 @@ def _change_user(request, person):
     if not password_ok(request, request.POST.get("password", "")):
         return
     action = request.POST.get("do")
-    if action == "role" and request.POST.get("role") in dict(ROLES):
-        role = request.POST["role"]
-        person.is_staff = role != "user"
-        person.save(update_fields=["is_staff"])
-        person.user_permissions.clear()
-        person.groups.clear()
-        if person.is_staff:
-            person.groups.add(Group.objects.get_or_create(name=role)[0])
-        audit.log(request, "role_changed", f"{person.username}: {role}")
-        mail.notify_account_change(person, f"your role was changed to {dict(ROLES)[role]}")
+    wanted = getattr(membership_of(person), "wanted", "")
+    if action == "approve" and wanted:
+        action, role = "role", wanted
+    else:
+        role = request.POST.get("role")
+    names = dict(Membership.ROLES)
+    if action == "role" and role in names:
+        set_role(person, role)
+        audit.log(request, "role_changed", f"{person.username}: {names[role]}")
+        mail.notify_account_change(person, f"your role was changed to {names[role]}")
+    elif action == "refuse" and wanted:
+        Membership.objects.filter(user=person).update(wanted="")
+        audit.log(request, "role_refused", f"{person.username}: {names[wanted]}")
+        mail.notify_account_change(person, f"your request to be {names[wanted]} was not accepted")
     elif action in ("block", "unblock"):
         person.is_active = action == "unblock"
         person.save(update_fields=["is_active"])

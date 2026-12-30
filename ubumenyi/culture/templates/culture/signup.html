@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Join{% endblock %}
 {% block content %}
-<div class="wrap narrow">
-  <h1>Join Ubumenyi</h1>
-  <p>An account saves your lesson progress and lets you share stories.</p>
+<div class="auth-card">
+  <h1>Join Ubumenyi Hub</h1>
+  <p>An account saves your lesson progress and lets you comment on and like what you see.</p>
   <form method="post" class="form" novalidate>
     {% csrf_token %}{{ form }}
     <p><a href="{% url 'privacy' %}">Read the privacy notice</a></p>

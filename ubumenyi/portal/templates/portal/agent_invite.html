@@ -1,0 +1,9 @@
+{% extends "portal/base_user.html" %}
+{% block title %}Invite people{% endblock %}
+{% block portal %}
+<h1>Invite people</h1>
+<p>Send this link to people who want to learn. When they join with it, they are counted here.</p>
+<p class="invite-link">{{ link }}</p>
+<p><a class="button" href="https://wa.me/?text={{ link|urlencode:'' }}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></p>
+<div class="stats"><div><strong>{{ joined }}</strong>Joined with your link</div></div>
+{% endblock %}

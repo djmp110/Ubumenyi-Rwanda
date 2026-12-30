@@ -13,6 +13,7 @@
           {% elif report.comment %}Comment by {{ report.comment.user.username }}: {{ report.comment.body }}
           {% elif report.topic %}Discussion: <a href="{{ report.topic.get_absolute_url }}">{{ report.topic.title }}</a>
           {% elif report.reply %}Reply by {{ report.reply.author.username }}: {{ report.reply.body }}
+          {% elif report.item_comment %}Comment by {{ report.item_comment.user.username }} on <a href="{{ report.item_comment.target.get_absolute_url }}">{{ report.item_comment.target.title }}</a>: {{ report.item_comment.body }}
           {% elif report.message %}Private message from {{ report.message.sender.username }}: {{ report.message.body }}{% endif %}
         </blockquote>
         {% if report.details %}<p>{{ report.details }}</p>{% endif %}

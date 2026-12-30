@@ -25,14 +25,16 @@
     button.addEventListener("click", function () {
       status.textContent = "Saving...";
       caches.open(SAVED).then(function (cache) {
-        // The copy is fetched without your login cookie and kept under the chapter address.
-        return fetch(button.dataset.saveOffline, { credentials: "omit" }).then(function (response) {
+        // The copy holds nothing about you. It is kept under the chapter address.
+        // If you are no longer logged in, stop: never save the login page as a chapter.
+        return fetch(button.dataset.saveOffline, { redirect: "error" }).then(function (response) {
           if (!response.ok) throw new Error("not saved");
           return cache.put(page, response);
         }).then(function () {
-          var files = [button.dataset.audio, button.dataset.picture].filter(Boolean);
+          var files = [button.dataset.audio, button.dataset.picture]
+            .concat((button.dataset.sounds || "").split(" ")).filter(Boolean);
           return Promise.all(files.map(function (file) {
-            return fetch(file, { credentials: "omit" }).then(function (response) {
+            return fetch(file, { redirect: "error" }).then(function (response) {
               if (response.ok) return cache.put(file, response);
             });
           }));

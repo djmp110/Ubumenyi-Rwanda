@@ -1,0 +1,9 @@
+<section class="tasks" aria-labelledby="tasks-head">
+  <h2 id="tasks-head">Your tasks</h2>
+  <p class="muted">{{ task_intro }}</p>
+  <ul class="task-grid">
+    {% for task in tasks %}
+      <li><a href="{{ task.url }}"><strong>{{ task.title }}</strong>{% if task.count %} <span class="count">{{ task.count }}</span>{% endif %}<span>{{ task.text }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
