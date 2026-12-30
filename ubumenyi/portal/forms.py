@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from culture.forms import EventForm
-from culture.models import Country, MediaItem, Proverb, validate_picture
+from culture.models import Country, MediaItem, Proverb, clean_photo
 from learn.models import Lesson, LiveSession, Phrase, Question
 from security.uploads import clean_photo
 
@@ -89,7 +89,7 @@ class MediaForm(forms.ModelForm):
             file = data.get(name)
             if is_photo and file and not getattr(file, "_committed", False):
                 try:
-                    validate_picture(file)
+                    clean_photo(file)
                 except forms.ValidationError as error:
                     self.add_error(name, error)
                     continue
