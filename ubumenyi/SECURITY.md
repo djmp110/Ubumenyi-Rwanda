@@ -2,7 +2,7 @@
 
 This page lists how the site protects learners and administrators. You can use it in your project report.
 
-**Test result:** `python manage.py test` runs 212 automated tests, and all pass (26 December 2026, Django 6.1.4, SQLite).
+**Test result:** `python manage.py test` runs 257 automated tests, and all pass (30 December 2026, Django 6.1.4, SQLite).
 
 ## Section 4.4 of the report
 
@@ -15,6 +15,10 @@ This page lists how the site protects learners and administrators. You can use i
 | Test registration, login, chapters, quizzes, notes, progress | Automated tests | `security` SignUpTests and LoginProtectionTests, `learn` PillarTests, QuizPageTests, NoteTests, DashboardAndCertificateTests |
 | Test mobile layouts and offline use | Checked in a real browser at 360 pixels wide, and with the server switched off | `learn` OfflineTests, plus the manual check |
 | Back up the database, protect admin accounts and uploads | `backup` command, two-step login for staff, upload checks | `security` BackupTests, TwoFactorTests, UploadTests |
+
+## Who can see the site
+
+Every page and uploaded file needs an account. Django's `LoginRequiredMiddleware` blocks all pages unless a view is marked as open. The open ones are the welcome page, sign-up, login, password reset, the privacy notice, certificate checking and the small files a browser needs. A test fails if another page becomes open by mistake (`security` OnlyForMembersTests).
 
 ## For every user
 
@@ -44,13 +48,14 @@ This page lists how the site protects learners and administrators. You can use i
 - HTTPS, secure cookies and HSTS when `DJANGO_DEBUG=0`.
 - The site cannot be shown inside another site's frame.
 - Signed-in pages are not kept in the browser's cache. A saved offline chapter holds no personal information.
+- The microphone is switched off on every page except the one where staff record words.
 - Uploads are checked by their content, not only their name, and limited in size. Hidden details such as location are removed from JPEG, PNG and WEBP photos. File names are random.
 
 ## What is not covered
 
 No website is completely secure. These are the known limits:
 
-1. An uploaded file, also from a draft, can be opened by anyone who has its exact address. The address is random and hard to guess.
+1. Any logged-in member can open an uploaded file, also from a draft, if they have its exact address. The address is random and hard to guess. If your own web server sends `/media/`, no login is checked for those files.
 2. Someone attacking one username from many addresses can lock that name for 15 minutes.
 3. Quizzes show the right answers afterwards, so a certificate shows that chapters were completed. It is not an exam. The learner types the name on it; a superuser can cancel it.
 4. The audit record is not cleaned automatically, and keeps usernames after an account is deleted.

@@ -4,6 +4,7 @@ from django.views.generic import RedirectView
 from security.views import AdminLoginView
 
 from . import views_manage as manage
+from . import views_sounds as sounds
 from . import views_user as user
 
 urlpatterns = [
@@ -37,6 +38,8 @@ urlpatterns = [
     path("manage/events/<int:pk>/toggle/", manage.event_toggle, name="manage_event_toggle"),
     path("manage/countries/", manage.countries, name="manage_countries"),
     path("manage/countries/<int:pk>/", manage.country_edit, name="manage_country_edit"),
+    path("manage/sounds/", sounds.sounds, name="manage_sounds"),
+    path("manage/sounds/<int:pk>/", sounds.sound_record, name="manage_sound_record"),
     path("manage/proverbs/", manage.proverbs, name="manage_proverbs"),
     path("manage/proverbs/new/", manage.proverb_edit, name="manage_proverb_new"),
     path("manage/proverbs/<int:pk>/", manage.proverb_edit, name="manage_proverb_edit"),

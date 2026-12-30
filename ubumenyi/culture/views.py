@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_not_required, login_required
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
@@ -47,18 +47,22 @@ def page_of(request, queryset, per_page):
 
 # Home
 
+@login_not_required
 def home(request):
+    if not request.user.is_authenticated:
+        return render(request, "culture/welcome.html", {
+            "greeting": greeting_for(timezone.localtime().hour),
+        })
     stories = visible_stories(request.user).filter(is_hidden=False)
-    following_stories = []
-    if request.user.is_authenticated:
-        following_stories = list(
-            stories.filter(user__follower_set__follower=request.user)[:3]
-        )
-    card_phrases = list(
-        Phrase.objects.filter(lesson__course__subject="kinyarwanda", lesson__status="published")
-        .order_by("lesson__course__order", "lesson__order", "order")
-        .values("kinyarwanda", "english")[:24]
-    )
+    following_stories = list(stories.filter(user__follower_set__follower=request.user)[:3])
+    card_phrases = [
+        {"kinyarwanda": p.kinyarwanda, "english": p.english,
+         "sound": p.audio.url if p.audio else ""}
+        for p in Phrase.objects.filter(
+            lesson__course__subject="kinyarwanda", lesson__status="published")
+        .order_by("lesson__course__order", "lesson__order", "order")[:24]
+    ]
+    greeting = greeting_for(timezone.localtime().hour)
     library = MediaItem.objects.published().select_related("country")
     featured = library.filter(kind="video", country__slug="rwanda").order_by("pk").first()
     examples = [item for kind, number in (("video", 2), ("picture", 4), ("book", 2))
@@ -70,7 +74,10 @@ def home(request):
         "featured": featured,
         "examples": examples,
         "region": region,
-        "greeting": greeting_for(timezone.localtime().hour),
+        "greeting": greeting,
+        "greeting_word": Phrase.objects.filter(
+            kinyarwanda__iexact=greeting["word"], lesson__status="published",
+        ).exclude(audio="").first(),
         "proverb": proverb_of_the_day(timezone.localdate()),
         "card_phrases": card_phrases,
         "pillars": Pillar.objects.all(),

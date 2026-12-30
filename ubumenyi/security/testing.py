@@ -23,6 +23,15 @@ def login_verified(client, user):
     session.save()
 
 
+def as_member(client, username="reader"):
+    """Log in as an ordinary member: the site is closed to visitors."""
+    from django.contrib.auth.models import User
+
+    user, created = User.objects.get_or_create(username=username)
+    client.force_login(user)
+    return user
+
+
 class TempMediaRunner(DiscoverRunner):
     """Tests write their uploads to a throwaway folder, never into the real media folder."""
 

@@ -70,6 +70,7 @@
     <div class="hero">
       <div>
         <p class="rw greeting" lang="rw">{{ greeting.word }}</p>
+        {% include "learn/_sound.html" with phrase=greeting_word %}
         <p class="meaning">{{ greeting.meaning }} in Kinyarwanda</p>
         <p class="muted">{{ greeting.note }}</p>
       </div>
@@ -79,6 +80,7 @@
             <div>
               <p class="muted">Do you know this one?</p>
               <p class="word rw" lang="rw">{{ card_phrases.0.kinyarwanda }}</p>
+              <button type="button" class="say-button" data-card-sound aria-label="Listen to this word" hidden></button>
               <p class="answer" aria-live="polite">{{ card_phrases.0.english }}</p>
             </div>
             <div class="actions">

@@ -1,13 +1,14 @@
 from datetime import timedelta
 
 from django import forms
+from django.core.validators import FileExtensionValidator
 from django.utils import timezone
 from django.utils.text import slugify
 
 from culture.forms import EventForm
-from culture.models import Country, MediaItem, Proverb, clean_photo
-from learn.models import Lesson, LiveSession, Phrase, Question
-from security.uploads import clean_photo
+from culture.models import Country, MediaItem, Proverb
+from learn.models import AUDIO_TYPES, Lesson, LiveSession, Phrase, Question
+from security.uploads import clean_photo, validate_audio, validate_picture
 
 
 class PhotoFields:
@@ -63,9 +64,20 @@ QuestionFormSet = forms.inlineformset_factory(
 
 PhraseFormSet = forms.inlineformset_factory(
     Lesson, Phrase, extra=3, can_delete=True,
-    fields=["kinyarwanda", "english", "note", "audio"],
-    labels={"note": "Note (how or when it is used)", "audio": "Recording of the word"},
+    fields=["kinyarwanda", "english", "instead_of", "note", "audio"],
+    labels={"instead_of": "Do not say (only for Ikeshamvugo)",
+            "note": "Note (how or when it is used)", "audio": "Recording of the word"},
 )
+
+
+class SoundForm(forms.Form):
+    """The recording of one word."""
+
+    audio = forms.FileField(
+        label="Or choose a sound file (MP3, OGG, WAV or M4A)",
+        validators=[FileExtensionValidator(AUDIO_TYPES), validate_audio],
+        error_messages={"required": "Record the word or choose a file first."},
+        widget=forms.FileInput(attrs={"accept": ".mp3,.ogg,.wav,.m4a,audio/*"}))
 
 
 class ProverbForm(forms.ModelForm):
@@ -89,7 +101,7 @@ class MediaForm(forms.ModelForm):
             file = data.get(name)
             if is_photo and file and not getattr(file, "_committed", False):
                 try:
-                    clean_photo(file)
+                    validate_picture(file)  # refuse first, then remove hidden details
                 except forms.ValidationError as error:
                     self.add_error(name, error)
                     continue

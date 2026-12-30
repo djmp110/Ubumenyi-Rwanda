@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_not_required, login_required
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -94,6 +94,8 @@ def lesson_detail(request, course_slug, lesson_slug):
         "missing_translation": kinyarwanda and not translated and bool(lesson.body),
         "note": note,
         "phrases": lesson.phrases.all(),
+        # Saved together with the chapter, so the words can be heard without internet.
+        "sounds": " ".join(dict.fromkeys(p.audio.url for p in lesson.phrases.all() if p.audio)),
         "previous": lessons[position - 1] if position else None,
         "following": lessons[position + 1] if position + 1 < len(lessons) else None,
         "has_quiz": bool(build_questions(lesson)),
@@ -129,6 +131,16 @@ def lesson_quiz(request, course_slug, lesson_slug):
     return render(request, "learn/quiz.html", context)
 
 
+def ikeshamvugo(request):
+    """The special words, topic by topic: what not to say and what to say."""
+    lessons = list(_visible(request).filter(course__subject="ikeshamvugo")
+                   .prefetch_related("phrases").order_by("course__order", "order", "pk"))
+    for lesson in lessons:
+        lesson.words = list(lesson.phrases.all())
+        lesson.replaces = any(word.instead_of for word in lesson.words)
+    return render(request, "learn/ikeshamvugo.html", {"lessons": lessons})
+
+
 def dictionary(request):
     query = request.GET.get("q", "").strip()
     phrases = (Phrase.objects.filter(lesson__status="published")
@@ -136,6 +148,7 @@ def dictionary(request):
     if query:
         phrases = phrases.filter(
             Q(kinyarwanda__icontains=query) | Q(english__icontains=query)
+            | Q(instead_of__icontains=query)
         )
     return render(request, "learn/dictionary.html", {"phrases": list(phrases), "q": query})
 
@@ -210,6 +223,7 @@ def certificate_claim(request, slug):
     return redirect("dashboard")
 
 
+@login_not_required
 def certificate_check(request):
     code = request.GET.get("code", "").strip().upper()
     if code and code.replace("-", "").isalnum() and code.isascii():
@@ -217,6 +231,7 @@ def certificate_check(request):
     return render(request, "learn/certificate_check.html")
 
 
+@login_not_required
 def certificate_verify(request, code):
     certificate = (Certificate.objects.filter(code=code.upper())
                    .select_related("pillar", "user").first())
@@ -279,12 +294,14 @@ def offline_lesson(request, pk):
     return response
 
 
+@login_not_required
 def offline_page(request):
     response = HttpResponse(render_to_string("learn/offline.html"))
     response["Cache-Control"] = "public, max-age=3600"
     return response
 
 
+@login_not_required
 def service_worker(request):
     script = render_to_string("learn/sw.js", {"shell": [static(path) for path in SHELL]})
     response = HttpResponse(script, content_type="text/javascript; charset=utf-8")
@@ -292,6 +309,7 @@ def service_worker(request):
     return response
 
 
+@login_not_required
 def manifest(request):
     return JsonResponse({
         "name": "Ubumenyi",

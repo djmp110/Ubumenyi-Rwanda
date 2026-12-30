@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth import views as auth_views
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_not_required, login_required
 from django.contrib.auth.models import User
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponse
@@ -48,6 +48,7 @@ class AdminLoginView(LoginView):
     redirect_authenticated_user = False
 
 
+@login_not_required
 def signup(request):
     if request.user.is_authenticated:
         return redirect("home")
@@ -72,10 +73,12 @@ def signup(request):
     return render(request, "culture/signup.html", {"form": form})
 
 
+@login_not_required
 def signup_done(request):
     return render(request, "security/signup_done.html")
 
 
+@login_not_required
 def verify_email(request, token):
     user = mail.pending_user(token)
     if request.method == "POST" and user:
@@ -88,6 +91,7 @@ def verify_email(request, token):
     return render(request, "security/verify_email.html", {"valid": user is not None})
 
 
+@login_not_required
 def resend_verification(request):
     form = ResendForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -315,5 +319,6 @@ def delete_account(request):
     })
 
 
+@login_not_required
 def privacy_notice(request):
     return render(request, "security/privacy.html", {"version": PRIVACY_VERSION})

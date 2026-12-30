@@ -29,8 +29,8 @@
       <tbody>
         {% for phrase in phrases %}
           <tr>
-            <td><span class="rw" lang="rw">{{ phrase.kinyarwanda }}</span>{% if phrase.audio %}<audio controls preload="none" src="{{ phrase.audio.url }}"></audio>{% endif %}</td>
-            <td>{{ phrase.english }}</td>
+            <td><span class="rw" lang="rw">{{ phrase.kinyarwanda }}</span>{% include "learn/_sound.html" %}</td>
+            <td>{{ phrase.english }}{% if phrase.instead_of %}<span class="word-note">Do not say <span lang="rw">{{ phrase.instead_of }}</span></span>{% endif %}</td>
             <td class="muted">{{ phrase.note }}</td>
           </tr>
         {% endfor %}
@@ -44,7 +44,7 @@
   <div class="actions">
     {% if phrases %}<a class="button plain" href="{% url 'lesson_flashcards' lesson.course.slug lesson.slug %}">Practise with flashcards</a>{% endif %}
     {% if has_quiz %}<a class="button" href="{% url 'lesson_quiz' lesson.course.slug lesson.slug %}">Take the quiz</a>{% endif %}
-    {% if lesson.status == "published" %}<button type="button" class="button plain" data-save-offline="{% url 'offline_lesson' lesson.pk %}" data-page="{{ lesson.get_absolute_url }}" {% if lesson.audio %}data-audio="{{ lesson.audio.url }}"{% endif %} {% if lesson.picture %}data-picture="{{ lesson.picture.url }}"{% endif %} hidden>Save for offline</button>{% endif %}
+    {% if lesson.status == "published" %}<button type="button" class="button plain" data-save-offline="{% url 'offline_lesson' lesson.pk %}" data-page="{{ lesson.get_absolute_url }}" {% if lesson.audio %}data-audio="{{ lesson.audio.url }}"{% endif %} {% if lesson.picture %}data-picture="{{ lesson.picture.url }}"{% endif %} {% if sounds %}data-sounds="{{ sounds }}"{% endif %} hidden>Save for offline</button>{% endif %}
   </div>
   <p class="muted" data-offline-status role="status"></p>
 

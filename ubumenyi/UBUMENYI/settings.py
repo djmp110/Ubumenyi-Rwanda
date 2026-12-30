@@ -58,6 +58,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Every page needs an account, unless its view is marked login_not_required.
+    "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "security.middleware.AccountProtectionMiddleware",
@@ -121,6 +123,9 @@ TEST_RUNNER = "security.testing.TempMediaRunner"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Uploaded files are sent by Django, to logged-in people only, while developing and on
+# Render. On your own server let the web server send them (see SECURITY.md).
+SERVE_MEDIA = DEBUG or bool(RENDER_EXTERNAL_HOSTNAME)
 
 # File types and size limits are checked in security/uploads.py.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024

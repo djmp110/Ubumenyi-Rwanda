@@ -4,6 +4,9 @@ A culture platform about Rwanda and its neighbours (Burundi, Uganda, Tanzania, D
 
 ## What is inside
 
+- **Members only:** a visitor sees a welcome page. Everything else needs an account.
+- **Ikeshamvugo:** the respectful special words (the king, drums, milk and cows, household things, sounds, young ones, homes), shown as "do not say / say", with flashcards and quizzes.
+- **Word sounds:** a Kinyarwanda speaker records each word in the admin portal, and learners press the speaker button to hear it.
 - **Culture first:** dance, drums, art, history, food, places and stories, with a page for each country.
 - **Culture library:** pictures, short videos, sounds and books.
 - **Learn:** chapters in four pillars (Language, History, Arts and Music, Heritage and Environment), a course about the neighbours, quizzes, flashcards, a word list, notes, progress and certificates that anyone can check.
@@ -92,6 +95,22 @@ Upload limits: photo 10 MB, video 100 MB, audio 20 MB, book (PDF) 25 MB.
 
 Courses and pillars are changed in **Advanced settings** (the link is in the owner's menu).
 
+## Record how each word is said
+
+Kinyarwanda uses tones that spelling does not show, and computer voices often get them wrong. So the site has **no computer voice**: a person who speaks Kinyarwanda well records the words. Until a word is recorded, it has no speaker button.
+
+1. Sign in at /manage/login/ as the owner or a content admin.
+2. Open **Word sounds** and press **Start recording**.
+3. Press **Start recording**, say the word once, press **Stop**, listen, then **Save and go to the next word**.
+
+The same spelling can have two meanings. Each meaning has its own recording, and the page warns you, so say it the way it sounds for the meaning shown.
+
+The microphone works on your own computer (http://127.0.0.1:8000) and on a site with https. You can also choose a sound file (MP3, OGG, WAV or M4A) recorded on a phone. A teacher can record only the words of their own chapters before they are published.
+
+## Ikeshamvugo
+
+`seed_content` adds the first words. They come from Rwandan school books and websites, listed at the bottom of each chapter. **Ask a Kinyarwanda teacher to check them.** To change or add words, edit the chapter in the admin portal and fill in **Do not say**.
+
 ## Sample pictures, videos, sounds and books
 
 They are in `culture/seed_media/` and were made for this project: the pictures are **drawings**, the videos are short **animations** and the sounds are **made by computer**. They are not real photos or recordings.
@@ -158,11 +177,20 @@ Then:
 
 1. Set `DJANGO_DEBUG=0` before every command on the server, then run `python manage.py collectstatic`.
 2. Use a real web server (for example Nginx with Gunicorn on Linux). Do not use `runserver`.
-3. Serve `staticfiles/` at `/static/` and `media/` at `/media/`. For `/media/`, send the header `X-Content-Type-Options: nosniff`.
+3. Serve `staticfiles/` at `/static/` and `media/` at `/media/`. For `/media/`, send the header `X-Content-Type-Options: nosniff`. Files your web server sends itself can be opened without logging in by someone who has the exact address.
 4. Limit the size of one upload to about 110 MB.
 5. Use HTTPS. The site sends visitors to HTTPS by itself.
 6. Run `python manage.py check --deploy`. Two warnings about HSTS are expected until you are sure every subdomain uses HTTPS.
 7. Do not put the demo accounts on a live site. If you copy your database there, run `python manage.py seed_demo --remove` on your computer first.
+
+## On Render
+
+- Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py seed_content`
+- Start command: `gunicorn UBUMENYI.wsgi:application`
+- Set `DJANGO_DEBUG=0` and `DJANGO_SECRET_KEY`.
+- Django sends the uploaded files there, to logged-in people only.
+
+**Important:** without a persistent disk or an outside database, Render loses everything saved on the site at each new deploy: accounts, progress, uploads and recordings. The project keeps its database in `db.sqlite3` and uploads in `media/`, so this needs to be set up before real users join.
 
 ## Run the tests
 

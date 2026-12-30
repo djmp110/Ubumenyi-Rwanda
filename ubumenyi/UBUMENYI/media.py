@@ -1,14 +1,15 @@
-"""Uploaded files on the development server, with support for jumping around in them.
+"""Uploaded files, with support for jumping around in them.
 
 Django's own file view always sends the whole file. Video players ask for parts of it, and
-some phones will not play a video at all without that. A live web server (see SECURITY.md)
-serves media itself, so this is used only while DEBUG is on.
+some phones will not play a video at all without that. On your own server let the web
+server send these files (see SECURITY.md). SERVE_MEDIA says when Django does it.
 """
 import mimetypes
 import posixpath
 import re
 from pathlib import Path
 
+from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.utils._os import safe_join
 from django.views import static
@@ -45,3 +46,10 @@ def serve(request, path, document_root=None):
         "Content-Length": str(len(part)),
         "Accept-Ranges": "bytes",
     })
+
+
+def uploaded(request, path):
+    """An uploaded file. The login middleware has already stopped visitors."""
+    if not settings.SERVE_MEDIA:
+        raise Http404("No such file.")
+    return serve(request, path, settings.MEDIA_ROOT)

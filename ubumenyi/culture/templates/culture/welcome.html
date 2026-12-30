@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>The culture of Rwanda and its neighbours</h1>
+      <p class="lead">Lessons, videos, books and stories from Rwanda and the countries around it, and a place to learn Kinyarwanda.</p>
+      <div class="actions">
+        <a class="button" href="{% url 'signup' %}">Join for free</a>
+        <a class="button plain" href="{% url 'login' %}">Log in</a>
+      </div>
+      <p class="muted">You need an account to use the site.</p>
+    </div>
+    <div class="board">
+      <div class="word-card">
+        <div>
+          <p class="word" lang="rw">{{ greeting.word }}</p>
+          <p class="answer">{{ greeting.meaning }} in Kinyarwanda</p>
+          <p>{{ greeting.note }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <section class="section narrow-block">
+    <h2>What is inside</h2>
+    <ul>
+      <li>The culture of Rwanda, Burundi, Uganda, Tanzania, DR Congo and Kenya: drums, dance, art, food and history.</li>
+      <li>A library of pictures, videos, sounds and books.</li>
+      <li>Kinyarwanda lessons, a word list, quizzes and Ikeshamvugo, the respectful special words.</li>
+      <li>Stories, a forum and live sessions with other members.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

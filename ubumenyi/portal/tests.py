@@ -13,7 +13,7 @@ from community.models import Comment, Report
 from culture.models import Country, CulturalStory, Event, MediaItem, Proverb, SavedItem
 from learn.models import Certificate, Course, Lesson, LiveSession, Pillar
 from security.models import AuditEvent, TwoFactor
-from security.testing import PASSWORD, login_verified
+from security.testing import PASSWORD, as_member, login_verified
 
 MEDIA = "/tmp/ubumenyi-test-media"
 
@@ -358,6 +358,7 @@ class LibraryTests(Base):
         return self.client.post(reverse("manage_media_new"), base)
 
     def test_visitors_see_only_published_items(self):
+        as_member(self.client)
         self.item(title="Royal drum")
         hidden = self.item(status="draft", title="Secret draft")
         response = self.client.get(reverse("library"))
@@ -366,6 +367,7 @@ class LibraryTests(Base):
         self.assertEqual(self.client.get(hidden.get_absolute_url()).status_code, 404)
 
     def test_the_library_can_be_filtered_by_kind(self):
+        as_member(self.client)
         self.item(title="Royal drum")
         self.item("video", title="Dance clip")
         response = self.client.get(reverse("library") + "?kind=video")
@@ -373,6 +375,7 @@ class LibraryTests(Base):
         self.assertNotContains(response, "Royal drum")
 
     def test_video_and_book_pages_offer_the_file(self):
+        as_member(self.client)
         video, book = self.item("video"), self.item("book", title="Book")
         self.assertContains(self.client.get(video.get_absolute_url()), "<video")
         self.assertContains(self.client.get(book.get_absolute_url()), book.file.url)
@@ -398,6 +401,24 @@ class LibraryTests(Base):
             with self.subTest(kind=kind):
                 self.assertEqual(self.upload(kind=kind, file=file).status_code, 200)
         self.assertEqual(MediaItem.objects.count(), 0)
+
+    def test_another_picture_type_renamed_is_refused(self):
+        login_verified(self.client, self.teacher)
+        data = io.BytesIO()
+        Image.new("RGB", (4, 4), "red").save(data, "GIF")
+        fake = SimpleUploadedFile("drum.png", data.getvalue(), "image/png")
+        self.assertEqual(self.upload(file=fake).status_code, 200)
+        self.assertEqual(MediaItem.objects.count(), 0)
+
+    def test_hidden_details_are_removed_from_a_library_photo(self):
+        login_verified(self.client, self.teacher)
+        exif = Image.Exif()
+        exif[0x010E] = "SECRET-PLACE"
+        data = io.BytesIO()
+        Image.new("RGB", (8, 8), "red").save(data, "JPEG", exif=exif)
+        self.upload(file=SimpleUploadedFile("hill.jpg", data.getvalue(), "image/jpeg"))
+        with MediaItem.objects.get().file.open("rb") as saved:
+            self.assertNotIn(b"SECRET-PLACE", saved.read())
 
     def test_a_user_keeps_a_private_list_of_favourites(self):
         item = self.item()

@@ -20,7 +20,7 @@
     {% if phrases %}
       <table class="words">
         <thead><tr><th scope="col">Kinyarwanda</th><th scope="col">English</th></tr></thead>
-        <tbody>{% for phrase in phrases %}<tr><td class="rw" lang="rw">{{ phrase.kinyarwanda }}</td><td>{{ phrase.english }}</td></tr>{% endfor %}</tbody>
+        <tbody>{% for phrase in phrases %}<tr><td class="rw" lang="rw">{{ phrase.kinyarwanda }}{% include "learn/_sound.html" %}</td><td>{{ phrase.english }}{% if phrase.instead_of %} (do not say {{ phrase.instead_of }}){% endif %}</td></tr>{% endfor %}</tbody>
       </table>
     {% endif %}
     {% if lesson.tip %}<div class="note">{{ lesson.tip|linebreaks }}</div>{% endif %}

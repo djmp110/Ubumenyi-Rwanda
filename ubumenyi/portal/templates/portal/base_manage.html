@@ -9,6 +9,7 @@
     <ul>
       <li><a href="{% url 'manage_home' %}" {% if page == "manage_home" %}aria-current="page"{% endif %}>Overview</a></li>
       {% if perms.learn.change_lesson %}<li><a href="{% url 'manage_chapters' %}" {% if "chapter" in page %}aria-current="page"{% endif %}>Chapters</a></li>{% endif %}
+      {% if perms.learn.change_lesson %}<li><a href="{% url 'manage_sounds' %}" {% if "sound" in page %}aria-current="page"{% endif %}>Word sounds</a></li>{% endif %}
       {% if perms.culture.change_mediaitem %}<li><a href="{% url 'manage_media' %}" {% if "media" in page %}aria-current="page"{% endif %}>Library</a></li>{% endif %}
       {% if perms.learn.change_livesession %}<li><a href="{% url 'manage_sessions' %}" {% if "session" in page %}aria-current="page"{% endif %}>Live sessions</a></li>{% endif %}
       {% if perms.culture.change_event %}<li><a href="{% url 'manage_events' %}" {% if "event" in page %}aria-current="page"{% endif %}>Events</a></li>{% endif %}

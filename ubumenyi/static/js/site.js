@@ -1,5 +1,25 @@
 /* Small extras. Every page still works without JavaScript. */
 (function () {
+  // Kinyarwanda word sounds: a small "listen" button instead of a whole player
+  var listen = function (button, sound) {
+    document.querySelectorAll("audio").forEach(function (other) { other.pause(); });
+    sound.currentTime = 0;
+    sound.play().then(function () { button.classList.remove("failed"); }).catch(function () {
+      button.classList.add("failed");
+      button.title = "This sound could not be played";
+    });
+  };
+  document.querySelectorAll("audio.say").forEach(function (sound) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "say-button";
+    button.title = "Listen";
+    button.setAttribute("aria-label", sound.getAttribute("aria-label") || "Listen");
+    button.addEventListener("click", function () { listen(button, sound); });
+    sound.hidden = true;
+    sound.after(button);
+  });
+
   // Menu on small screens
   var button = document.querySelector(".menu-button");
   var menu = document.getElementById("menu");
@@ -27,7 +47,15 @@
     var answer = card.querySelector(".answer");
     var show = card.querySelector("[data-show]");
     var next = card.querySelector("[data-next]");
+    var speaker = card.querySelector("[data-card-sound]");
+    var player = new Audio();
+    var showSpeaker = function () { speaker.hidden = !phrases[index].sound; };
+    speaker.addEventListener("click", function () {
+      player.src = phrases[index].sound;
+      listen(speaker, player);
+    });
     if (phrases.length) {
+      showSpeaker();
       show.hidden = next.hidden = false;
       answer.textContent = "";
       show.addEventListener("click", function () {
@@ -37,6 +65,7 @@
         index = (index + 1) % phrases.length;
         word.textContent = phrases[index].kinyarwanda;
         answer.textContent = "";
+        showSpeaker();
       });
     }
   }
@@ -49,7 +78,7 @@
     var counter = deck.querySelector("[data-counter]");
     var draw = function () {
       cards.forEach(function (item, number) {
-        item.hidden = number !== position;
+        item.closest("[data-card]").hidden = number !== position;
         item.setAttribute("aria-pressed", "false");
       });
       counter.textContent = "Card " + (position + 1) + " of " + cards.length;

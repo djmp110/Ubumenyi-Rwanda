@@ -10,7 +10,7 @@ from django.urls import reverse
 
 from security.roles import is_moderator
 from security.uploads import (
-    random_name, validate_audio, validate_pdf, clean_photo, validate_video,
+    random_name, validate_audio, validate_pdf, validate_picture, validate_video,
 )
 
 # Rwanda first, then the countries around it.
@@ -24,7 +24,7 @@ MEDIA_TYPES = {
     "book": ["pdf"],
 }
 MEDIA_CHECKS = {
-    "picture": clean_photo, "video": validate_video,
+    "picture": validate_picture, "video": validate_video,
     "audio": validate_audio, "book": validate_pdf,
 }
 

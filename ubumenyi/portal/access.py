@@ -3,7 +3,7 @@ from functools import wraps
 
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 
 
 def role_of(user):
@@ -29,5 +29,7 @@ def staff_page(permission=None, owner_only=False):
             if not allowed:
                 raise PermissionDenied
             return view(request, *args, **kwargs)
+        # The login middleware runs first, so it must know where staff log in.
+        wrapped.login_url = reverse_lazy("admin_login")
         return wrapped
     return decorator
