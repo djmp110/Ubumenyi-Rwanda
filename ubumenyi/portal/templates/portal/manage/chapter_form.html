@@ -1,7 +1,9 @@
 {% extends "portal/base_manage.html" %}
+{% load examples %}
 {% block title %}{% if lesson %}Edit chapter{% else %}New chapter{% endif %}{% endblock %}
 {% block portal %}
 <h1>{% if lesson %}{{ lesson.title }}{% else %}New chapter{% endif %}</h1>
+{% if not lesson %}{% see_example "chapter" "ikeshamvugo" %}{% endif %}
 {% if lesson %}<p class="actions"><span class="status {{ lesson.status }}">{{ lesson.get_status_display }}</span> <a href="{{ lesson.get_absolute_url }}">Preview the chapter</a></p>{% endif %}
 <form method="post" enctype="multipart/form-data" class="form wide">
   {% csrf_token %}

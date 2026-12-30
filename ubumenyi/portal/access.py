@@ -5,13 +5,17 @@ from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse, reverse_lazy
 
+from .roles import role_key
+
+
+LABELS = {"student": "Student", "teacher": "Teacher", "agent": "Agent",
+          "shareholder": "Shareholder", "admin": "Content admin"}
+
 
 def role_of(user):
     if user.is_superuser:
         return "Owner"
-    if user.has_perm("learn.publish_lesson"):
-        return "Content admin"
-    return "Teacher" if user.is_staff else "User"
+    return LABELS[role_key(user)]
 
 
 def staff_page(permission=None, owner_only=False):

@@ -30,6 +30,29 @@
     });
   }
 
+  // Dropdown lists in the menus: one open at a time, closed by Escape or a click
+  // somewhere else, and kept inside the screen
+  var groups = document.querySelectorAll("details.drop");
+  function closeGroups(except) {
+    groups.forEach(function (group) { if (group !== except) group.open = false; });
+  }
+  groups.forEach(function (group) {
+    group.addEventListener("toggle", function () {
+      if (!group.open) return;
+      closeGroups(group);
+      group.classList.remove("flip");
+      var list = group.querySelector("ul").getBoundingClientRect();
+      if (list.right > document.documentElement.clientWidth - 4) group.classList.add("flip");
+    });
+  });
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest("details.drop")) closeGroups();
+  });
+  document.addEventListener("keydown", function (event) {
+    var group = event.key === "Escape" && document.querySelector("details.drop[open]");
+    if (group) { group.open = false; group.querySelector("summary").focus(); }
+  });
+
   // Ask before deleting
   document.querySelectorAll("form[data-confirm]").forEach(function (form) {
     form.addEventListener("submit", function (event) {

@@ -16,6 +16,9 @@ from django.views.decorators.http import require_POST
 
 import pyotp
 
+from portal.models import Membership
+from portal.roles import set_role
+
 from . import audit, mail, privacy, throttle, twofactor
 from .forms import (
     AdminLoginForm, CodeForm, LoginForm, MemberSignUpForm, PasswordAndCodeForm, PasswordForm,
@@ -48,11 +51,20 @@ class AdminLoginView(LoginView):
     redirect_authenticated_user = False
 
 
+def _inviting_agent(code):
+    """Whose link brought this person, if it was an agent's."""
+    if not code:
+        return None
+    agent = Membership.objects.filter(
+        invite_code=code[:16], role="agent", user__is_active=True).first()
+    return agent.user if agent else None
+
+
 @login_not_required
 def signup(request):
     if request.user.is_authenticated:
         return redirect("home")
-    form = MemberSignUpForm(request.POST or None)
+    form = MemberSignUpForm(request.POST or None, request=request)
     if request.method == "POST" and form.is_valid():
         if not throttle.allow("signup", throttle.client_ip(request), 10, 3600):
             return too_many(request)
@@ -67,6 +79,15 @@ def signup(request):
             user.save()
             EmailVerification.objects.create(user=user)
             Consent.objects.create(user=user, version=PRIVACY_VERSION)
+            role = form.cleaned_data["role"]
+            # The admin code was checked by the form. Any other powerful role is only
+            # a wish here: the owner decides.
+            Membership.objects.create(
+                user=user, wanted="" if role in ("student", "admin") else role,
+                invited_by=_inviting_agent(request.GET.get("agent", "")))
+            if role == "admin":
+                set_role(user, "admin")
+                audit.log(request, "admin_made_with_code", user.username)
             mail.send_verification(request, user)
             audit.log(request, "account_created", user.username)
         return redirect("signup_done")

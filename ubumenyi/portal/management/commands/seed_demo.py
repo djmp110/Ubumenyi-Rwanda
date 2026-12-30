@@ -21,9 +21,12 @@ from learn.certificates import new_code
 from learn.management.commands.seed_content import attach
 from learn.models import Certificate, Course, Lesson, LiveSession, Note, Pillar, Question
 from learn.quiz import record_result
+from portal.models import Membership, Suggestion
 
-ACCOUNTS = [("demo_learner", None), ("demo_friend", None),
-            ("demo_teacher", "Teacher"), ("demo_admin", "Content admin")]
+# name, staff group, role
+ACCOUNTS = [("demo_learner", None, "student"), ("demo_friend", None, "student"),
+            ("demo_teacher", "Teacher", "teacher"), ("demo_admin", "Content admin", "admin"),
+            ("demo_agent", None, "agent"), ("demo_shareholder", None, "shareholder")]
 
 EXAMPLE = "\n\n(An example made for trying the site.)"
 
@@ -43,7 +46,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if not settings.DEBUG:
             raise CommandError("Demo accounts are for your own computer, not for a live site.")
-        for name, _ in ACCOUNTS:
+        for name, *_ in ACCOUNTS:
             account = User.objects.filter(username=name).first()
             if account and account.email != email_of(name):
                 raise CommandError(
@@ -56,7 +59,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def remove(self):
-        users = User.objects.filter(username__in=[name for name, _ in ACCOUNTS])
+        users = User.objects.filter(username__in=[name for name, *_ in ACCOUNTS])
         Lesson.objects.filter(author__in=users).delete()
         MediaItem.objects.filter(author__in=users).delete()
         Event.objects.filter(created_by__in=users).delete()
@@ -67,19 +70,24 @@ class Command(BaseCommand):
     def create(self):
         call_command("seed_content", verbosity=0)
         users, secrets_shown = {}, []
-        for name, role in ACCOUNTS:
+        for name, group, role in ACCOUNTS:
             user, _ = User.objects.get_or_create(username=name, defaults={"email": email_of(name)})
             password = secrets.token_urlsafe(12)
             user.set_password(password)
-            user.is_staff = bool(role)
+            user.is_staff = bool(group)
             user.is_active = True
             user.save()
-            user.groups.set([Group.objects.get(name=role)] if role else [])
+            user.groups.set([Group.objects.get(name=group)] if group else [])
+            Membership.objects.update_or_create(user=user, defaults={"role": role, "wanted": ""})
             users[name] = user
-            secrets_shown.append((name, password, role or "User"))
+            secrets_shown.append((name, password, role.capitalize()))
 
         self.learner(users["demo_learner"], users["demo_friend"], users["demo_teacher"])
         self.teacher(users["demo_teacher"])
+        self.agent(users["demo_agent"], users["demo_friend"])
+        Suggestion.objects.get_or_create(
+            user=users["demo_shareholder"],
+            text="Add more children's books in Kinyarwanda." + EXAMPLE)
 
         self.stdout.write("Demo accounts (the passwords are shown only now):\n")
         for name, password, role in secrets_shown:
@@ -179,6 +187,29 @@ class Command(BaseCommand):
         Certificate.objects.get_or_create(
             user=learner, pillar=heritage,
             defaults={"name": "Demo Learner", "code": new_code()})
+
+    def agent(self, agent, friend):
+        """An invite that worked, and a story, an event and a picture waiting for an admin."""
+        rwanda = Country.objects.filter(slug="rwanda").first()
+        agent.membership.invite()
+        Membership.objects.filter(user=friend).update(invited_by=agent)
+        CulturalStory.objects.get_or_create(
+            user=agent, title="Example from an agent: market day", defaults={
+                "content": "On market day people come early to greet, sell and buy." + EXAMPLE,
+                "category": "tradition", "country": rwanda,
+                "is_hidden": True, "is_waiting": True})
+        Event.objects.get_or_create(
+            title="Example from an agent: story evening", created_by=agent, defaults={
+                "location": "Example library, Musanze", "country": rwanda,
+                "description": "Elders tell stories and children ask questions." + EXAMPLE,
+                "starts_at": timezone.now() + timedelta(days=14), "is_waiting": True})
+        if not MediaItem.objects.filter(author=agent).exists():
+            item = MediaItem(
+                kind="picture", title="Example from an agent: a woven mat", author=agent,
+                status="submitted", credit="Drawing made for Ubumenyi (not a photograph).",
+                country=rwanda, description="Sent by the demo agent." + EXAMPLE)
+            attach(item, "file", "picture", "agaseke")
+            item.save()
 
     def teacher(self, teacher):
         """Work at each step: a draft, a chapter and a picture waiting for review."""

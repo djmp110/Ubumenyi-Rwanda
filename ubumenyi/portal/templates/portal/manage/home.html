@@ -2,16 +2,16 @@
 {% block title %}Admin overview{% endblock %}
 {% block portal %}
 <h1>{{ role }} overview</h1>
+{% include "portal/_tasks.html" %}
 <div class="stats">{% for label, number in tiles %}<div><strong>{{ number }}</strong>{{ label }}</div>{% endfor %}</div>
 
-<div class="actions">
-  {% if perms.learn.add_lesson %}<a class="button" href="{% url 'manage_chapter_new' %}">Write a chapter</a>{% endif %}
-  {% if perms.culture.add_mediaitem %}<a class="button plain" href="{% url 'manage_media_new' %}">Add a picture, video or book</a>{% endif %}
-  {% if perms.learn.add_livesession %}<a class="button plain" href="{% url 'manage_session_new' %}">Plan a live session</a>{% endif %}
-</div>
+
+{% if role_requests %}
+<p class="note"><a href="{% url 'manage_users' %}?asked=1">{{ role_requests }} role request{{ role_requests|pluralize }}</a> waiting for your answer.</p>
+{% endif %}
 
 {% if perms.learn.publish_lesson %}
-<section class="section">
+<section class="section" id="review">
   <div class="section-head"><h2>Waiting for your review</h2></div>
   <ul class="rows">
     {% for lesson in waiting_chapters %}
@@ -30,7 +30,23 @@
           <form method="post" action="{% url 'manage_media_action' item.pk 'send_back' %}">{% csrf_token %}<button class="button plain small">Send back</button></form>
         </div></li>
     {% endfor %}
-    {% if not waiting_chapters and not waiting_media %}<li>Nothing is waiting.</li>{% endif %}
+    {% for story in waiting_stories %}
+      <li><div><a href="{{ story.get_absolute_url }}">{{ story.title }}</a><div class="meta">Story by {{ story.user.username }}</div></div>
+        <div class="actions">
+          <a class="button plain small" href="{{ story.get_absolute_url }}">Preview</a>
+          <form method="post" action="{% url 'manage_story_review' story.pk 'approve' %}">{% csrf_token %}<button class="button small">Publish</button></form>
+          <form method="post" action="{% url 'manage_story_review' story.pk 'refuse' %}">{% csrf_token %}<button class="button plain small">Do not publish</button></form>
+        </div></li>
+    {% endfor %}
+    {% for event in waiting_events %}
+      <li><div><a href="{{ event.get_absolute_url }}">{{ event.title }}</a><div class="meta">Event on {{ event.starts_at|date:"j F" }} at {{ event.location }}{% if event.created_by %}, by {{ event.created_by.username }}{% endif %}</div></div>
+        <div class="actions">
+          <a class="button plain small" href="{{ event.get_absolute_url }}">Preview</a>
+          <form method="post" action="{% url 'manage_event_review' event.pk 'approve' %}">{% csrf_token %}<button class="button small">Publish</button></form>
+          <form method="post" action="{% url 'manage_event_review' event.pk 'refuse' %}">{% csrf_token %}<button class="button plain small">Do not publish</button></form>
+        </div></li>
+    {% endfor %}
+    {% if not waiting_chapters and not waiting_media and not waiting_stories and not waiting_events %}<li>Nothing is waiting.</li>{% endif %}
   </ul>
   {% if open_reports %}<p><a class="button" href="{% url 'manage_reports' %}">{{ open_reports }} report{{ open_reports|pluralize }} to check</a></p>{% endif %}
 </section>

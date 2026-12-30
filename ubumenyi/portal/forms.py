@@ -10,6 +10,8 @@ from culture.models import Country, MediaItem, Proverb
 from learn.models import AUDIO_TYPES, Lesson, LiveSession, Phrase, Question
 from security.uploads import clean_photo, validate_audio, validate_picture
 
+from .models import Suggestion
+
 
 class PhotoFields:
     """Check new photos and remove the hidden details in them."""
@@ -109,6 +111,35 @@ class MediaForm(forms.ModelForm):
         return data
 
 
+class AgentPictureForm(forms.ModelForm):
+    """One picture for the library. An admin publishes it or sends it back."""
+
+    class Meta:
+        model = MediaItem
+        fields = ["title", "description", "country", "file", "credit"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 4}),
+                   "file": forms.FileInput(attrs={"accept": "image/*"})}
+        labels = {"file": "Picture"}
+        help_texts = {"file": "JPG, PNG or WebP, up to 10 MB."}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.kind = "picture"
+
+    def clean_file(self):
+        file = self.cleaned_data.get("file")
+        validate_picture(file)  # refuse first, then remove hidden details
+        return clean_photo(file)
+
+
+class SuggestionForm(forms.ModelForm):
+    class Meta:
+        model = Suggestion
+        fields = ["text"]
+        labels = {"text": "Your suggestion"}
+        widgets = {"text": forms.Textarea(attrs={"rows": 4})}
+
+
 def _date_time():
     return forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")
 
@@ -141,3 +172,15 @@ class CountryForm(PhotoFields, forms.ModelForm):
         model = Country
         fields = ["summary", "culture", "capital", "languages", "picture"]
         widgets = {"culture": forms.Textarea(attrs={"rows": 10})}
+
+
+class NewCountryForm(CountryForm):
+    class Meta(CountryForm.Meta):
+        fields = ["name", "region"] + CountryForm.Meta.fields
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        self.instance.slug = slugify(name)
+        if not self.instance.slug or Country.objects.filter(slug=self.instance.slug).exists():
+            raise forms.ValidationError("This country is already there, or the name is empty.")
+        return name

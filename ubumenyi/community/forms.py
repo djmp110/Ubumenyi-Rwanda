@@ -14,7 +14,8 @@ class MessageForm(forms.ModelForm):
         model = Message
         fields = ["body"]
         labels = {"body": "Your message"}
-        widgets = {"body": forms.Textarea(attrs={"rows": 3})}
+        widgets = {"body": forms.Textarea(attrs={
+            "rows": 3, "placeholder": "For example: Muraho! Did you finish the greetings chapter?"})}
 
 
 class ReportForm(forms.ModelForm):
@@ -22,7 +23,8 @@ class ReportForm(forms.ModelForm):
         model = Report
         fields = ["reason", "details"]
         labels = {"reason": "What is wrong?", "details": "Anything else we should know? (optional)"}
-        widgets = {"details": forms.Textarea(attrs={"rows": 3})}
+        widgets = {"details": forms.Textarea(attrs={
+            "rows": 3, "placeholder": "For example: This comment is advertising."})}
 
 
 class TopicForm(forms.ModelForm):
@@ -39,4 +41,5 @@ class ReplyForm(forms.ModelForm):
         model = ForumReply
         fields = ["body"]
         labels = {"body": "Your reply"}
-        widgets = {"body": forms.Textarea(attrs={"rows": 4})}
+        widgets = {"body": forms.Textarea(attrs={
+            "rows": 4, "placeholder": "For example: Where I live, we do it this way."})}

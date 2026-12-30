@@ -1,58 +1,88 @@
-{% load static %}<!DOCTYPE html>
+{% load static look %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Culture of Rwanda and its neighbours{% endblock %} | Ubumenyi</title>
+  <title>{% block title %}Culture of Rwanda and its neighbours{% endblock %} | Ubumenyi Hub</title>
   <link rel="icon" href="{% static 'img/favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <script src="{% static 'js/early.js' %}"></script>
   <link rel="manifest" href="{% url 'manifest' %}">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0b2b26">
   <link rel="apple-touch-icon" href="{% static 'img/icon-192.png' %}">
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip" href="#main">Skip to content</a>
   <div class="band" aria-hidden="true"></div>
   <header class="site-head">
-    <div class="wrap head-row">
-      <a class="brand" href="{% url 'home' %}">Ubumenyi{% block area_name %}{% endblock %}</a>
-      {% if not request.two_factor_pending %}<button type="button" class="menu-button button plain small" aria-controls="menu" aria-expanded="false">Menu</button>
+    <div class="head-row">
+      <a class="brand" href="{% url 'home' %}">
+        <span class="brand-name"><span class="brand-mark">UBUMENYI</span> <span class="brand-hub">HUB</span></span>
+        <span class="brand-sub">{% block brand_sub %}Rwanda’s Culture Learning Platform{% endblock %}</span>
+      </a>
+      {% if not request.two_factor_pending %}<button type="button" class="menu-button" aria-controls="menu" aria-expanded="false" aria-label="Menu">{% icon "bars" %}</button>
       <nav class="menu" id="menu" aria-label="Main">
-        {% if user.is_authenticated %}
-        <ul>
-          <li><a href="{% url 'learn_home' %}">Learn</a></li>
-          <li><a href="{% url 'ikeshamvugo' %}" lang="rw">Ikeshamvugo</a></li>
-          <li><a href="{% url 'library' %}">Library</a></li>
-          <li><a href="{% url 'story_list' %}">Stories</a></li>
-          <li><a href="{% url 'forum_list' %}">Forum</a></li>
-          <li><a href="{% url 'live_session_list' %}">Live sessions</a></li>
-          <li><a href="{% url 'country_list' %}">Countries</a></li>
-          <li><a href="{% url 'event_list' %}">Events</a></li>
-          <li><a href="{% url 'member_list' %}">Members</a></li>
-        </ul>
-        <form class="head-search" action="{% url 'search' %}" role="search">
-          <input type="search" name="q" placeholder="Search" aria-label="Search the site">
-        </form>
-        {% endif %}
-        <ul>
+        <ul class="tabs">
+          {% with page=request.resolver_match.url_name %}
+          <li><a href="{% url 'home' %}" {% if page == "home" %}aria-current="page"{% endif %}>{% icon "house" %} Home</a></li>
+          <li>
+            <details class="drop">
+              <summary>{% icon "book-open" %} Learn</summary>
+              <ul>
+                {% for path in paths %}
+                  <li><a class="path-link" href="{{ path.get_absolute_url }}"><span aria-hidden="true">{{ path|path_icon }}</span> {{ path.title }} <small lang="rw">{{ path.title_rw }}</small></a></li>
+                {% endfor %}
+                <li class="divide"><a href="{% url 'learn_home' %}">All courses</a></li>
+                <li><a href="{% url 'dictionary' %}">Word list</a></li>
+              </ul>
+            </details>
+          </li>
           {% if user.is_authenticated %}
-            {% if user.is_staff %}<li><a href="{% url 'manage_home' %}">Admin portal</a></li>{% else %}<li><a href="{% url 'dashboard' %}">My portal</a></li>{% endif %}
-            <li><a href="{% url 'notification_list' %}">Notifications{% if unread_notifications %} <span class="count">{{ unread_notifications }}</span>{% endif %}</a></li>
-            <li><a href="{% url 'inbox' %}">Messages{% if unread_messages %} <span class="count">{{ unread_messages }}</span>{% endif %}</a></li>
-            <li><a href="{% url 'account' %}">Account</a></li>
-            <li>
-              <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linklike">Log out</button></form>
+          <li>
+            <details class="drop">
+              <summary>Culture</summary>
+              <ul>
+                <li><a href="{% url 'library' %}">Library</a></li>
+                <li><a href="{% url 'story_list' %}">Stories</a></li>
+                <li><a href="{% url 'country_list' %}">Countries</a></li>
+                <li><a href="{% url 'event_list' %}">Events</a></li>
+                <li><a href="{% url 'proverb_list' %}">Proverbs</a></li>
+              </ul>
+            </details>
+          </li>
+          {% endif %}
+          <li><a href="{% url 'live_session_list' %}" {% if page == "live_session_list" %}aria-current="page"{% endif %}>{% icon "video" %} Live</a></li>
+          <li><a href="{% url 'forum_list' %}" {% if page == "forum_list" %}aria-current="page"{% endif %}>{% icon "comments" %} Forum</a></li>
+          <li><a href="{% url 'about' %}" {% if page == "about" %}aria-current="page"{% endif %}>{% icon "circle-info" %} About</a></li>
+          {% if user.is_authenticated %}
+            <li class="mine">
+              <details class="drop">
+                <summary class="pill">{% icon "user" %} {{ user.username }}{% if unread_notifications or unread_messages %} <span class="count">{{ unread_notifications|add:unread_messages }}</span>{% endif %}</summary>
+                <ul>
+                  {% if user.is_staff %}<li><a href="{% url 'manage_home' %}">Admin portal</a></li>{% else %}<li><a href="{% url 'dashboard' %}">My portal</a></li>{% endif %}
+                  {% if perms.community.change_report %}<li><a href="{% url 'member_list' %}">Members</a></li>{% endif %}
+                  <li><a href="{% url 'notification_list' %}">Notifications{% if unread_notifications %} <span class="count">{{ unread_notifications }}</span>{% endif %}</a></li>
+                  <li><a href="{% url 'inbox' %}">Messages{% if unread_messages %} <span class="count">{{ unread_messages }}</span>{% endif %}</a></li>
+                  <li><a href="{% url 'account' %}">Account</a></li>
+                  <li>
+                    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linklike">Log out</button></form>
+                  </li>
+                </ul>
+              </details>
             </li>
           {% else %}
-            <li><a href="{% url 'login' %}">Log in</a></li>
-            <li><a class="button small" href="{% url 'signup' %}">Join</a></li>
+            <li><a class="pill outline" href="{% url 'login' %}">Sign In</a></li>
+            <li><a class="pill gold" href="{% url 'signup' %}">Join Free</a></li>
           {% endif %}
+          {% endwith %}
         </ul>
+        {% if user.is_authenticated %}
+        <a class="head-search" href="{% url 'search' %}">{% icon "magnifying-glass" %}<span>Search</span></a>
+        {% endif %}
       </nav>
       {% else %}
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linklike">Log out</button></form>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="pill outline">Log out</button></form>
       {% endif %}
     </div>
   </header>
@@ -70,19 +100,52 @@
 
   <div class="band" aria-hidden="true"></div>
   <footer class="site-foot">
-    <div class="wrap">
-      <p><span class="rw">Ubumenyi</span> means knowledge.</p>
-      <ul>
-        {% if user.is_authenticated %}
-        <li><a href="{% url 'proverb_list' %}">Proverbs</a></li>
-        <li><a href="{% url 'dictionary' %}">Word list</a></li>
-        <li><a href="{% url 'leaderboard' %}">Top learners</a></li>
-        <li><a href="{% url 'offline_page' %}">Saved chapters</a></li>
-        {% endif %}
-        <li><a href="{% url 'certificate_check' %}">Check a certificate</a></li>
-        <li><a href="{% url 'privacy' %}">Privacy</a></li>
-        {% if not user.is_authenticated %}<li><a href="{% url 'admin_login' %}">Teachers and administrators</a></li>{% endif %}
-      </ul>
+    <div class="foot-inner">
+      <div class="foot-grid">
+        <div>
+          <h2>Learn</h2>
+          <ul>
+            {% for path in paths %}<li><a href="{{ path.get_absolute_url }}">{{ path.title }}</a></li>{% endfor %}
+            {% if user.is_authenticated %}<li><a href="{% url 'dictionary' %}">Word list</a></li>
+            <li><a href="{% url 'proverb_list' %}">Proverbs</a></li>{% endif %}
+          </ul>
+        </div>
+        <div>
+          <h2>Ubumenyi Hub</h2>
+          <ul>
+            <li><a href="{% url 'about' %}">About Us</a></li>
+            <li><a href="{% url 'forum_list' %}">Community Forum</a></li>
+            <li><a href="{% url 'live_session_list' %}">Live Sessions</a></li>
+            <li><a href="{% url 'certificate_check' %}">Check a certificate</a></li>
+            <li><a href="{% url 'privacy' %}">Privacy</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Get Involved</h2>
+          <ul>
+            {% if user.is_authenticated %}
+              <li><a href="{% if user.is_staff %}{% url 'manage_home' %}{% else %}{% url 'dashboard' %}{% endif %}">My tasks</a></li>
+              {% if not user.is_staff %}<li><a href="{% url 'choose_role' %}">Change my role</a></li>{% endif %}
+              <li><a href="{% url 'leaderboard' %}">Top learners</a></li>
+              <li><a href="{% url 'offline_page' %}">Saved chapters</a></li>
+            {% else %}
+              <li><a href="{% url 'signup' %}">Become a Learner</a></li>
+              <li><a href="{% url 'signup' %}">Become a Teacher</a></li>
+              <li><a href="{% url 'signup' %}">Contribute Content</a></li>
+              <li><a href="{% url 'admin_login' %}">Teachers and administrators</a></li>
+            {% endif %}
+          </ul>
+        </div>
+        <div>
+          <h2>Ubumenyi Hub</h2>
+          <p>“<span lang="rw">Ubumenyi ni Ubusenge</span>”: Knowledge is Light.</p>
+          <p>Keeping Rwandan culture alive through learning in Kinyarwanda and English.</p>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <p>© {% now "Y" %} Ubumenyi Hub. Knowledge for All Rwandans.</p>
+        <p>Built with respect for Rwandan heritage.</p>
+      </div>
     </div>
   </footer>
   <script src="{% static 'js/site.js' %}"></script>

@@ -1,0 +1,9 @@
+      <li>
+        <div class="chapter-row">{% if lesson.picture %}<img class="thumb" src="{{ lesson.picture.url }}" alt="" loading="lazy">{% endif %}<div>
+        <a href="{{ lesson.get_absolute_url }}"><strong>{{ lesson.title }}</strong></a>
+        {% if lesson.title_rw %}<span class="rw muted" lang="rw">{{ lesson.title_rw }}</span>{% endif %}
+        {% if lesson.is_done %}<span class="done">Completed</span>{% endif %}
+        {% if lesson.status != "published" %}<span class="done draft">{{ lesson.get_status_display }}</span>{% endif %}
+        <div class="meta">{{ lesson.course.title }}</div>
+        </div></div>
+      </li>

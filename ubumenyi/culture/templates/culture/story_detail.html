@@ -4,7 +4,8 @@
 <div class="wrap">
   <article class="narrow">
     <h1>{{ story.title }}</h1>
-    {% if story.is_hidden %}<ul class="messages"><li class="error">A moderator has hidden this story. Only you and moderators can see it.</li></ul>{% endif %}
+    {% if story.is_waiting %}<p class="note">Waiting for an admin to check it. Only you and admins can see it.</p>
+    {% elif story.is_hidden %}<ul class="messages"><li class="error">This story is not public. Only you and admins can see it.</li></ul>{% endif %}
     <div class="person">
       {% include "culture/_avatar.html" with person=story.user %}
       <div>
@@ -37,10 +38,8 @@
         <a class="button plain" href="{% url 'login' %}?next={{ request.path }}">Log in to like ({{ like_count }})</a>
       {% endif %}
       <a class="button plain" href="https://wa.me/?text={{ request.build_absolute_uri|urlencode:'' }}" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
-      {% if can_manage %}
-        <a class="button plain" href="{% url 'story_update' story.pk %}">Edit</a>
-        <a class="button plain" href="{% url 'story_delete' story.pk %}">Delete</a>
-      {% endif %}
+      {% if can_edit %}<a class="button plain" href="{% url 'story_update' story.pk %}">Edit</a>{% endif %}
+      {% if can_delete %}<a class="button plain" href="{% url 'story_delete' story.pk %}">Delete</a>{% endif %}
       {% if user.is_authenticated and user != story.user %}<a href="{% url 'report_story' story.pk %}">Report</a>{% endif %}
     </div>
   </article>
@@ -50,7 +49,7 @@
     {% if user.is_authenticated %}
       <form method="post" action="{% url 'comment_create' story.pk %}" class="form">
         {% csrf_token %}
-        <div><label for="body">Add a comment</label><textarea id="body" name="body" rows="3" maxlength="1000" required></textarea></div>
+        <div><label for="body">Add a comment</label><textarea id="body" name="body" rows="3" maxlength="1000" required placeholder="For example: My family does this too."></textarea></div>
         <button class="button">Post comment</button>
       </form>
     {% else %}
@@ -70,7 +69,7 @@
             <summary>Reply</summary>
             <form method="post" action="{% url 'comment_create' story.pk %}" class="form">
               {% csrf_token %}<input type="hidden" name="parent" value="{{ comment.pk }}">
-              <div><textarea name="body" rows="2" maxlength="1000" required aria-label="Your reply to {{ comment.user.username }}"></textarea></div>
+              <div><textarea name="body" rows="2" maxlength="1000" required placeholder="For example: Thank you. Who taught you?" aria-label="Your reply to {{ comment.user.username }}"></textarea></div>
               <button class="button small">Post reply</button>
             </form>
           </details>

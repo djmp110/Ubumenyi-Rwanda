@@ -1,12 +1,21 @@
 {% extends "base.html" %}
+{% load look %}
 {% block title %}Learn{% endblock %}
 {% block content %}
 <div class="wrap">
   <h1>Learn</h1>
   <p class="narrow">Read each chapter, practise the words, then take a short quiz. Pass every quiz in a pillar to earn its certificate.</p>
-  <ul class="pillars">
+  <ul class="path-grid">
     {% for pillar in pillars %}
-      <li><a href="{{ pillar.get_absolute_url }}"><strong>{{ pillar.title }}</strong><span class="rw" lang="rw">{{ pillar.title_rw }}</span></a><p>{{ pillar.description }}</p></li>
+      <li class="path-card p-{{ pillar.slug }}">
+        <a href="{{ pillar.get_absolute_url }}">
+          <span class="path-icon" aria-hidden="true">{{ pillar|path_icon }}</span>
+          <h3>{{ pillar.title }}</h3>
+          {% if pillar.title_rw %}<p class="rw" lang="rw">{{ pillar.title_rw }}</p>{% endif %}
+          <p>{{ pillar.description }}</p>
+          <span class="explore">Explore →</span>
+        </a>
+      </li>
     {% endfor %}
   </ul>
   {% if stats %}
@@ -26,10 +35,18 @@
     {% endfor %}
   </div>
 
-  <div class="note narrow">
-    <h2><a href="{% url 'ikeshamvugo' %}" lang="rw">Ikeshamvugo</a></h2>
-    <p>The special, respectful words: what people do not say, and what they say, about the king, drums, milk, cows and more.</p>
-  </div>
+  {% if topics %}
+    <section class="section" id="ikeshamvugo">
+      <div class="section-head"><h2 lang="rw">Ikeshamvugo</h2><a href="{% url 'ikeshamvugo' %}">See all the words</a></div>
+      <p class="narrow-block">The special, respectful words: what people do not say, and what they say instead. Choose a topic.</p>
+      <ul class="pillars topics">
+        {% for topic in topics %}
+          <li><a href="{% url 'ikeshamvugo' %}#{{ topic.slug }}"><strong lang="rw">{{ topic.title_rw|default:topic.title }}</strong>{% if topic.title_rw %}<span class="meta">{{ topic.title }}</span>{% endif %}</a>
+            <p class="meta">{{ topic.word_total }} word{{ topic.word_total|pluralize }}{% if topic.is_done %} <span class="done">Completed</span>{% endif %}</p></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
 
   <div class="note narrow">
     <h2>How to read Kinyarwanda</h2>

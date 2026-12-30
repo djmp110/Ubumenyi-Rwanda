@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, login_required
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -8,6 +8,7 @@ from django.templatetags.static import static
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from community.feedback import feedback
 from security import audit
 
 from .certificates import completed_ids, new_code, pillar_rows
@@ -45,7 +46,13 @@ def learn_home(request):
     stats = None
     if request.user.is_authenticated:
         stats = LearnerStats.objects.filter(user=request.user).first()
+    # The special words have their own section, one card for each topic.
+    topics = list(_visible(request).filter(course__subject="ikeshamvugo")
+                  .annotate(word_total=Count("phrases")).order_by("course__order", "order", "pk"))
+    for topic in topics:
+        topic.is_done = topic.pk in done
     return render(request, "learn/learn_home.html", {
+        "topics": topics,
         "pillars": Pillar.objects.all(),
         "languages": [c for c in courses if c.subject == "kinyarwanda"],
         "cultures": [c for c in courses if c.subject == "culture"],
@@ -61,7 +68,12 @@ def pillar_detail(request, slug):
                    .order_by("course__order", "order", "pk"))
     for lesson in lessons:
         lesson.is_done = lesson.pk in done
-    return render(request, "learn/pillar_detail.html", {"pillar": pillar, "lessons": lessons})
+    special = [l for l in lessons if l.course.subject == "ikeshamvugo"]
+    return render(request, "learn/pillar_detail.html", {
+        "pillar": pillar,
+        "lessons": [l for l in lessons if l not in special],
+        "special": special,
+    })
 
 
 def course_detail(request, course_slug):
@@ -99,6 +111,7 @@ def lesson_detail(request, course_slug, lesson_slug):
         "previous": lessons[position - 1] if position else None,
         "following": lessons[position + 1] if position + 1 < len(lessons) else None,
         "has_quiz": bool(build_questions(lesson)),
+        "feedback": feedback(request.user, "chapter", lesson),
     })
 
 
@@ -137,7 +150,6 @@ def ikeshamvugo(request):
                    .prefetch_related("phrases").order_by("course__order", "order", "pk"))
     for lesson in lessons:
         lesson.words = list(lesson.phrases.all())
-        lesson.replaces = any(word.instead_of for word in lesson.words)
     return render(request, "learn/ikeshamvugo.html", {"lessons": lessons})
 
 
@@ -277,10 +289,11 @@ def live_session_register(request, pk):
 # Offline use. Only public, published content is ever offered for saving.
 
 SHELL = ["css/fonts.css", "css/site.css", "js/early.js", "js/site.js", "js/offline.js",
-         "img/favicon.svg", "img/imigongo.svg", "img/diamonds.svg"] + [
+         "img/favicon.svg", "img/diamonds.svg", "img/icons.svg",
+         "img/imigongo.svg", "img/lattice.svg", "img/lattice-gold.svg"] + [
     f"fonts/{name}-normal.woff2" for name in (
-        "alegreya-latin-400", "alegreya-latin-700", "alegreya-sans-latin-400",
-        "alegreya-sans-latin-500", "alegreya-sans-latin-700", "alegreya-sans-latin-800")]
+        "inter-latin-400", "inter-latin-500", "inter-latin-600", "inter-latin-700",
+        "inter-latin-800", "noto-serif-latin-600", "noto-serif-latin-700")]
 
 
 def offline_lesson(request, pk):
@@ -312,14 +325,14 @@ def service_worker(request):
 @login_not_required
 def manifest(request):
     return JsonResponse({
-        "name": "Ubumenyi",
+        "name": "Ubumenyi Hub",
         "short_name": "Ubumenyi",
         "description": "The culture of Rwanda and its neighbours, and the Kinyarwanda language.",
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#ffffff",
-        "theme_color": "#000000",
+        "background_color": "#fafcfb",
+        "theme_color": "#0b2b26",
         "icons": [
             {"src": static("img/icon-192.png"), "sizes": "192x192", "type": "image/png"},
             {"src": static("img/icon-512.png"), "sizes": "512x512", "type": "image/png"},

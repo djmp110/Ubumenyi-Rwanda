@@ -6,7 +6,7 @@
   {% endif %}
   <div class="body">
     <h3><a href="{{ story.get_absolute_url }}">{{ story.title }}</a></h3>
-    {% if story.is_hidden %}<p class="errorlist">Hidden by a moderator</p>{% endif %}
+    {% if story.is_waiting %}<p class="errorlist">Waiting for an admin</p>{% elif story.is_hidden %}<p class="errorlist">Not public</p>{% endif %}
     <p class="excerpt">{{ story.content|truncatewords:22 }}</p>
     <div class="foot">
       <span class="kind">{{ story.get_category_display }}</span>

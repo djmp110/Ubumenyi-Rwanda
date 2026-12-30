@@ -59,9 +59,16 @@ class Command(BaseCommand):
         parser.add_argument(
             "--author", help="Also add three sample stories under this existing username.",
         )
+        parser.add_argument(
+            "--only-if-empty", action="store_true",
+            help="Do nothing when there are already courses, so deleted samples stay deleted.",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if options.get("only_if_empty") and Course.objects.exists():
+            call_command("setup_roles", verbosity=0)  # keep the roles up to date
+            return
         author = None
         if options.get("author"):
             author = User.objects.filter(username=options["author"]).first()

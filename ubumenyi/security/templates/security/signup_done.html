@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Check your email{% endblock %}
 {% block content %}
-<div class="wrap narrow">
+<div class="auth-card">
   <h1>Check your email</h1>
   <p>We sent a message to the address you gave. Open the link in it to finish.</p>
   <p>Nothing there? Look in your spam folder, or <a href="{% url 'resend_verification' %}">send the link again</a>.</p>

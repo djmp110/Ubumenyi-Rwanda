@@ -7,6 +7,8 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
+
+from portal.models import Membership
 from django.utils import timezone
 
 from .models import (
@@ -281,6 +283,7 @@ class DashboardAndCertificateTests(ChapterBase):
     def setUp(self):
         super().setUp()
         self.second = self.chapter("Independence", "independence")
+        Membership.objects.get_or_create(user=self.learner)
         self.client.force_login(self.learner)
 
     def claim(self, name="Keza Uwase"):
@@ -362,7 +365,7 @@ class OfflineTests(ChapterBase):
         worker = self.client.get("/sw.js")
         self.assertEqual(worker["Content-Type"], "text/javascript; charset=utf-8")
         manifest = self.client.get("/manifest.webmanifest")
-        self.assertEqual(manifest.json()["name"], "Ubumenyi")
+        self.assertEqual(manifest.json()["name"], "Ubumenyi Hub")
         self.assertEqual(self.client.get("/offline/").status_code, 200)
 
     def test_every_file_kept_for_offline_use_exists(self):

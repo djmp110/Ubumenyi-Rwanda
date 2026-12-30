@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load look %}
+{% block title %}About{% endblock %}
+{% block body_class %}flush{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <h1>About Ubumenyi Hub</h1>
+  <p>Rwandan culture and the Kinyarwanda language, in one place.</p>
+</section>
+<div class="wrap narrow about">
+  <section class="block">
+    <h2>Our mission</h2>
+    <p>Ubumenyi Hub helps people learn, share and keep the culture of Rwanda and its neighbours, in Rwanda and abroad. Culture is a living library. We want to keep it open, in Kinyarwanda and English.</p>
+  </section>
+  <section class="block">
+    <h2>What we teach</h2>
+    <ul>
+      {% for pillar in paths %}
+        <li><strong>{{ pillar.title }}</strong> <span aria-hidden="true">{{ pillar|path_icon }}</span>: {{ pillar.description }}</li>
+      {% empty %}
+        <li>Language, history, arts and music, and heritage.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="block">
+    <h2>Our values</h2>
+    <ul>
+      <li><strong>Open to every learner.</strong> Save a chapter and read it without internet.</li>
+      <li><strong>Two languages.</strong> Learn in English and in Kinyarwanda, and hear the words.</li>
+      <li><strong>Certificates anyone can check.</strong> Each one has its own code.</li>
+      <li><strong>Respect.</strong> An admin checks a teacher’s lessons before members see them.</li>
+    </ul>
+  </section>
+  <section class="block">
+    <h2>Closing note</h2>
+    <p><em lang="rw">Ubumenyi ni Ubusenge.</em> Knowledge is Light. Together we carry Rwanda’s culture forward.</p>
+    {% if not user.is_authenticated %}<p><a class="button" href="{% url 'signup' %}">Join for free</a></p>{% endif %}
+  </section>
+</div>
+{% endblock %}

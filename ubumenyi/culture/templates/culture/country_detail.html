@@ -33,11 +33,11 @@
   {% endif %}
 
   <section class="section">
-    <div class="section-head"><h2>Stories from {{ country.name }}</h2><a href="{% url 'my_story_create' %}">Share one</a></div>
+    <div class="section-head"><h2>Stories from {{ country.name }}</h2>{% if may_contribute %}<a href="{% url 'my_story_create' %}">Share one</a>{% endif %}</div>
     {% if stories %}
       <div class="cards">{% for story in stories %}{% include "culture/_story_card.html" %}{% endfor %}</div>
     {% else %}
-      <div class="empty"><p>No stories from {{ country.name }} yet. If you know a tradition, song or proverb from there, share it.</p></div>
+      <div class="empty"><p>No stories from {{ country.name }} yet. {% if may_contribute %}If you know a tradition, song or proverb from there, share it.{% endif %}</p></div>
     {% endif %}
   </section>
   {% if events %}

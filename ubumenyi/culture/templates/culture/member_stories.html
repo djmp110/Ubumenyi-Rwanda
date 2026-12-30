@@ -4,7 +4,7 @@
 <div class="wrap">
   <div class="section-head">
     <h1>Stories by {{ member.username }}</h1>
-    {% if user == member or perms.community.change_report %}<a class="button" href="{% url 'story_create' member.pk %}">Write a story</a>{% endif %}
+    {% if user == member and may_contribute or perms.community.change_report %}<a class="button" href="{% url 'story_create' member.pk %}">Write a story</a>{% endif %}
   </div>
   {% if member.cultural_profile %}<p><a href="{% url 'profile_detail' member.cultural_profile.pk %}">View {{ member.username }}'s profile</a></p>{% endif %}
   {% if stories %}

@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -12,10 +13,11 @@ from learn.models import Pillar
 from security.ratelimit import limit
 from security.roles import is_moderator
 
+from .feedback import KINDS
 from .forms import CommentForm, MessageForm, ReplyForm, ReportForm, TopicForm
 from .models import (
-    Block, Bookmark, Comment, Follow, ForumReply, ForumTopic, Like, Message, Notification,
-    Report,
+    Block, Bookmark, Comment, Follow, ForumReply, ForumTopic, ItemComment, ItemLike, Like,
+    Message, Notification, Report,
 )
 from .utils import is_blocked, notify, safe_next
 
@@ -107,6 +109,64 @@ def comment_delete(request, pk):
     else:
         messages.error(request, "You cannot delete this comment.")
     return redirect(story.get_absolute_url() + "#comments")
+
+
+# Likes and comments on library items and chapters
+
+def _item(kind, pk):
+    if kind not in KINDS:
+        raise Http404
+    published, field = KINDS[kind]
+    return {field: get_object_or_404(published(), pk=pk)}
+
+
+def _under(target):
+    """Back to the place on the page where comments are."""
+    thing = next(iter(target.values()))
+    return redirect(thing.get_absolute_url() + "#comments")
+
+
+@login_required
+@require_POST
+def item_like(request, kind, pk):
+    target = _item(kind, pk)
+    _toggle(ItemLike, user=request.user, **target)
+    return _under(target)
+
+
+@login_required
+@require_POST
+@limit("comment", 10, 60)
+def item_comment(request, kind, pk):
+    target = _item(kind, pk)
+    body = request.POST.get("body", "").strip()[:1000]
+    if body:
+        ItemComment.objects.create(user=request.user, body=body, **target)
+    else:
+        messages.error(request, "Write something before you post a comment.")
+    return _under(target)
+
+
+@login_required
+@require_POST
+def item_comment_delete(request, pk):
+    comment = get_object_or_404(ItemComment.objects.select_related("media", "lesson"), pk=pk)
+    back = comment.target.get_absolute_url() + "#comments"
+    if comment.user == request.user or is_moderator(request.user):
+        comment.delete()
+        messages.info(request, "Comment deleted.")
+    else:
+        messages.error(request, "You cannot delete this comment.")
+    return redirect(back)
+
+
+@login_required
+@limit("report", 10, 3600)
+def report_item_comment(request, pk):
+    comment = get_object_or_404(
+        ItemComment.objects.select_related("user", "media", "lesson"), pk=pk, is_hidden=False)
+    return _report(request, comment.target.get_absolute_url(),
+                   f"a comment by {comment.user.username}", item_comment=comment)
 
 
 # Following and notifications

@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     # Home
     path("", views.home, name="home"),
+    path("about/", views.about, name="about"),
     path("search/", views.search, name="search"),
 
     # Accounts (sign-up, login and passwords are in security/urls.py)

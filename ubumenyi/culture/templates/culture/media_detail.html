@@ -22,6 +22,8 @@
     <p><a href="{% url 'login' %}?next={{ request.path }}">Sign in</a> to keep favourites.</p>
   {% endif %}
 
+  {% if feedback %}{% include "community/_feedback.html" %}{% endif %}
+
   {% if more %}
     <section class="section">
       <div class="section-head"><h2>More like this</h2></div>

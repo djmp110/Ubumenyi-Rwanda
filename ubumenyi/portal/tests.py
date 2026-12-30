@@ -13,6 +13,7 @@ from community.models import Comment, Report
 from culture.models import Country, CulturalStory, Event, MediaItem, Proverb, SavedItem
 from learn.models import Certificate, Course, Lesson, LiveSession, Pillar
 from security.models import AuditEvent, TwoFactor
+from portal.models import Membership
 from security.testing import PASSWORD, as_member, login_verified
 
 MEDIA = "/tmp/ubumenyi-test-media"
@@ -42,6 +43,8 @@ def member(name, role=None, **extra):
         user.is_staff = True
         user.save()
         user.groups.add(Group.objects.get(name=role))
+    else:
+        Membership.objects.create(user=user)  # already chose to be a student
     return user
 
 
@@ -137,9 +140,10 @@ class TwoPortalTests(Base):
 
     def test_each_role_opens_only_its_own_sections(self):
         everyone = ["manage_home", "manage_chapters", "manage_chapter_new", "manage_media",
-                    "manage_media_new", "manage_sessions", "manage_session_new"]
-        editors = ["manage_events", "manage_event_new", "manage_countries", "manage_reports",
-                   "manage_activity"]
+                    "manage_media_new", "manage_sessions", "manage_session_new",
+                    "manage_events", "manage_event_new", "manage_countries",
+                    "manage_country_new", "manage_proverbs", "manage_proverb_new"]
+        editors = ["manage_reports", "manage_activity"]
         owner_only = ["manage_users", "manage_certificates"]
         allowed = {self.teacher: everyone, self.editor: everyone + editors,
                    self.owner: everyone + editors + owner_only}
@@ -239,11 +243,15 @@ class ProverbTests(Base):
         self.assertContains(self.client.get(reverse("manage_proverbs")), "Akabando")
         self.assertContains(self.client.get(reverse("manage_home")), reverse("manage_proverbs"))
 
-    def test_teachers_and_users_cannot_change_proverbs(self):
-        for person in (self.teacher, self.learner):
-            login_verified(self.client, person)
-            self.assertEqual(
-                self.client.post(reverse("manage_proverb_new"), self.data()).status_code, 403)
+    def test_a_teacher_adds_a_proverb_too(self):
+        login_verified(self.client, self.teacher)
+        self.client.post(reverse("manage_proverb_new"), self.data())
+        self.assertEqual(Proverb.objects.count(), 1)
+
+    def test_users_cannot_change_proverbs(self):
+        login_verified(self.client, self.learner)
+        self.assertEqual(
+            self.client.post(reverse("manage_proverb_new"), self.data()).status_code, 403)
         self.assertFalse(Proverb.objects.exists())
 
 
@@ -305,16 +313,16 @@ class OwnerTests(Base):
         return self.client.post(reverse("manage_user", args=[user.pk]), data)
 
     def test_changing_a_role_asks_for_the_password_again(self):
-        self.change(self.learner, do="role", role="Teacher", password="wrong-password")
+        self.change(self.learner, do="role", role="teacher", password="wrong-password")
         self.learner.refresh_from_db()
         self.assertFalse(self.learner.is_staff)
-        self.change(self.learner, do="role", role="Teacher", password=PASSWORD)
+        self.change(self.learner, do="role", role="teacher", password=PASSWORD)
         self.learner.refresh_from_db()
         self.assertTrue(self.learner.is_staff)
         self.assertEqual([g.name for g in self.learner.groups.all()], ["Teacher"])
 
     def test_a_staff_role_can_be_removed(self):
-        self.change(self.teacher, do="role", role="user", password=PASSWORD)
+        self.change(self.teacher, do="role", role="student", password=PASSWORD)
         self.teacher.refresh_from_db()
         self.assertFalse(self.teacher.is_staff)
         self.assertEqual(self.teacher.groups.count(), 0)
@@ -329,7 +337,7 @@ class OwnerTests(Base):
 
     def test_the_owner_cannot_lock_themselves_out(self):
         self.change(self.owner, do="block", password=PASSWORD)
-        self.change(self.owner, do="role", role="user", password=PASSWORD)
+        self.change(self.owner, do="role", role="student", password=PASSWORD)
         self.owner.refresh_from_db()
         self.assertTrue(self.owner.is_active and self.owner.is_staff)
 

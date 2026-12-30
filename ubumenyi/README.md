@@ -5,13 +5,16 @@ A culture platform about Rwanda and its neighbours (Burundi, Uganda, Tanzania, D
 ## What is inside
 
 - **Members only:** a visitor sees a welcome page. Everything else needs an account.
-- **Ikeshamvugo:** the respectful special words (the king, drums, milk and cows, household things, sounds, young ones, homes), shown as "do not say / say", with flashcards and quizzes.
+- **Ikeshamvugo:** the respectful special words (the king, drums, milk and cows, household things, sounds, young ones, homes), shown as a table with the incorrect form and the correct form side by side, with flashcards and quizzes.
 - **Word sounds:** a Kinyarwanda speaker records each word in the admin portal, and learners press the speaker button to hear it.
 - **Culture first:** dance, drums, art, history, food, places and stories, with a page for each country.
 - **Culture library:** pictures, short videos, sounds and books.
 - **Learn:** chapters in four pillars (Language, History, Arts and Music, Heritage and Environment), a course about the neighbours, quizzes, flashcards, a word list, notes, progress and certificates that anyone can check.
-- **Community:** stories, comments, forum, live sessions, events, following, private messages, reports and blocking.
-- **Two portals:** one for users, one for teachers and administrators.
+- **Community:** stories, comments and likes (also on pictures, videos, sounds, books and chapters), forum, live sessions, events, following, private messages, reports and blocking.
+- **Roles:** student, teacher, agent, shareholder and admin, each with its own menu and its own list of tasks.
+- **Two portals:** one for members, one for teachers and administrators.
+- **Examples:** each section starts with a marked example, and each add form has a **See an example** box.
+- **Design:** dark green and gold, with a **Learn** menu that opens the four paths.
 - **Offline:** save a chapter and read it again without internet.
 - **Security:** see [SECURITY.md](SECURITY.md).
 
@@ -27,6 +30,7 @@ source venv/bin/activate         (Mac or Linux)
 python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_content
+python manage.py seed_examples
 python manage.py createsuperuser
 python manage.py runserver
 ```
@@ -34,54 +38,111 @@ python manage.py runserver
 Then open http://127.0.0.1:8000/
 
 - `seed_content` adds the chapters, words, proverbs, countries, events and the library with its pictures, videos, sounds and books.
+- `seed_examples` adds example stories, forum questions, live sessions and comments. See **Examples on the site** below.
 - `createsuperuser` makes the owner account. Skip it if you already have one.
+- To let people make admin accounts, set the **admin code** first. See **Roles** below.
 
-## See every feature with examples
+Your own photo on the home page: save it as `static/img/hero.jpg`. Until then the page shows a drawing.
+
+## Examples on the site
+
+`seed_examples` puts an example in every part of the site. Each title starts with **Example:**, so nobody takes it for real work. Render adds them by itself at the first deploy.
+
+They belong to the account `ubumenyi_examples`, which has no password, so nobody can sign in to it. It is not counted in the site numbers.
+
+- Remove one: open it and delete or hide it, as with any other content.
+- Remove all: sign in as the owner, open **Advanced settings**, **Users**, choose `ubumenyi_examples` and delete it.
+
+Removed examples do not come back. The two example live sessions are dated 7 and 14 days after the first run, and leave the list after that.
+
+The add forms also have a **See an example** box, and teachers and admins can open **Content**, then **Examples**.
+
+## Try every role
 
 ```
 python manage.py seed_demo
 ```
 
-This makes four example accounts with example stories, comments, messages, a forum topic, a live session, a certificate, and work waiting for review. **It prints the passwords once, so copy them.**
+This makes six example accounts, one or two for each role, with example stories, comments, messages, a forum topic, a live session, a certificate, and work waiting for review. **It prints the passwords once, so copy them.**
 
 | Account | Who it is | Sign in at |
 |---|---|---|
-| `demo_learner` | a user | /login/ |
-| `demo_friend` | a second user | /login/ |
+| `demo_learner` | a student | /login/ |
+| `demo_friend` | a second student | /login/ |
+| `demo_agent` | an agent | /login/ |
+| `demo_shareholder` | a shareholder | /login/ |
 | `demo_teacher` | a teacher | /manage/login/ |
 | `demo_admin` | a content admin | /manage/login/ |
 
 To remove them and everything they made: `python manage.py seed_demo --remove`. The command works only on your own computer, not on a live site.
 
-## The two portals
+## Roles
 
-| | User portal | Admin portal |
+Everyone chooses a role when joining.
+
+- **Student** starts at once.
+- **Teacher, agent and shareholder** start after the owner approves them.
+- **Admin** needs the **admin code**. Only the person who holds the code can make an admin account.
+
+### Set the admin code
+
+Choose a long secret sentence (at least 12 characters). Set it before you start the site, in the same terminal:
+
+```
+export ADMIN_CODE="type-your-own-secret-here"      (Mac or Linux)
+set ADMIN_CODE=type-your-own-secret-here           (Windows)
+```
+
+On Render, open **Environment** and add `ADMIN_CODE`. Never write the code in the project, in GitHub or in a chat.
+
+To make an admin: press **Join Free**, choose **Admin** and type the code. Confirm the email, then sign in at /manage/login/ and set up the authenticator app. Someone who already has an account can use **Change my role** and type the code there.
+
+If `ADMIN_CODE` is empty or shorter than 12 characters, nobody can make an admin account with it. The owner can still give the role. After 5 wrong codes from one address in an hour, or 50 in one day from everyone, the site stops checking for a while. Changing the code does not remove admins who already exist.
+
+### Each role has its own tasks
+
+Each portal opens with **Your tasks**.
+
+| Role | Tasks |
+|---|---|
+| Student | Continue the next chapter, learn Ikeshamvugo, open the library, join a live session |
+| Teacher | Write a chapter, record words, upload to the library, plan a live session |
+| Agent | Invite people, send a story, send a picture, post an event |
+| Shareholder | See the site numbers, download the report, send a suggestion |
+| Admin | Review waiting work, handle reports, see members, read suggestions |
+| Owner | Approve roles, manage users, check activity, review work |
+
+| Role | What this person does | Portal |
 |---|---|---|
-| Who | Everyone who makes an account | Teachers, content admins and the owner |
-| Sign in | http://127.0.0.1:8000/login/ | http://127.0.0.1:8000/manage/login/ |
-| Lands on | /my/ | /manage/ |
+| Student | Reads, watches, takes quizzes, keeps notes, comments and likes | /my/ |
+| Agent | Also invites people with a personal link, and sends stories, pictures and events. An admin checks them first | /my/ |
+| Shareholder | Also sees site numbers (counts only), downloads a report and sends ideas | /my/ |
+| Teacher | Adds chapters, words, library files, events, countries, proverbs, stories and live sessions | /manage/ |
+| Admin (shown as Content admin) | Also checks and publishes work, handles reports and sees the list of members | /manage/ |
+| Owner | Everything, and approves roles. This is your superuser account | /manage/ |
 
-A user who opens the admin portal is refused. A new account is always a user. Only the owner can make someone a teacher or content admin.
+| What you can do | Student | Agent | Shareholder | Teacher | Content admin | Owner |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Learn, comment, like, forum, messages | yes | yes | yes | yes | yes | yes |
+| Add stories and events | | checked first | | yes | yes | yes |
+| Add pictures to the library | | checked first | | own drafts | all | all |
+| Add videos, sounds, books and chapters | | | | own drafts | all | all |
+| Add countries and proverbs | | | | yes | yes | yes |
+| Plan live sessions | | | | own | all | all |
+| Publish or send back work, handle reports | | | | | yes | yes |
+| See the list of members | | | | | yes | yes |
+| Site numbers and report | | | yes | | yes | yes |
+| Approve roles, block a user, certificates | | | | | | yes |
 
-| What you can do | User | Teacher | Content admin | Owner |
-|---|:-:|:-:|:-:|:-:|
-| Read, watch, take quizzes, keep notes and favourites | yes | yes | yes | yes |
-| Share stories, comment, use the forum, send messages | yes | yes | yes | yes |
-| Write chapters, words and quiz questions | | own drafts | all | all |
-| Add pictures, videos, sounds and books to the library | | own drafts | all | all |
-| Run live sessions | | own | all | all |
-| Publish or send back work | | | yes | yes |
-| Manage all events, countries and proverbs, handle reports | | | yes | yes |
-| Activity record | | | yes | yes |
-| Users and roles, block a user, certificates | | | | yes |
+### Approve a role
 
-The owner is your superuser account. Keep the number of owners small.
+1. The person chooses the role when joining, or later under **My role**.
+2. Sign in at /manage/login/ as the owner. The overview shows the role requests.
+3. Press **Manage** next to the name, type your password and press **Approve** or **Say no**.
 
-### Make a teacher or content admin
+The owner can also change a role at any time on the same page.
 
-1. The person makes a normal account.
-2. Sign in to the admin portal as the owner and open **Users and roles**.
-3. Press **Manage** next to the name, choose the role, type your password and press **Change role**.
+People who joined before roles existed are asked to choose one when they open **My portal**.
 
 ### How a chapter gets published
 
@@ -89,7 +150,7 @@ The owner is your superuser account. Keep the number of owners small.
 2. The teacher presses **Send for review**.
 3. A content admin sees it on the overview and presses **Publish** or **Send back**.
 
-Library uploads work the same way.
+Library uploads work the same way. Stories and events from a teacher are public at once. Those from an agent wait for a content admin.
 
 Upload limits: photo 10 MB, video 100 MB, audio 20 MB, book (PDF) 25 MB.
 
@@ -109,6 +170,8 @@ The microphone works on your own computer (http://127.0.0.1:8000) and on a site 
 
 ## Ikeshamvugo
 
+Learners find it in its own section on the **Learn** page.
+
 `seed_content` adds the first words. They come from Rwandan school books and websites, listed at the bottom of each chapter. **Ask a Kinyarwanda teacher to check them.** To change or add words, edit the chapter in the admin portal and fill in **Do not say**.
 
 ## Sample pictures, videos, sounds and books
@@ -116,6 +179,19 @@ The microphone works on your own computer (http://127.0.0.1:8000) and on a site 
 They are in `culture/seed_media/` and were made for this project: the pictures are **drawings**, the videos are short **animations** and the sounds are **made by computer**. They are not real photos or recordings.
 
 Replace them with real ones in the admin portal: **Library**, or the **Picture** box of a chapter or country. Use only your own files, or files you have permission to use. Ask people before you publish their face or voice.
+
+## Update to this version
+
+In the project folder, with `venv` switched on:
+
+```
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_content
+python manage.py seed_examples
+```
+
+Your users and content stay.
 
 ## Keep the data from your old project
 
@@ -140,7 +216,7 @@ Users can turn the second step on too, from **Account**.
 
 ## Emails
 
-Until you set up an email service, emails are **printed in the terminal**. After someone signs up, copy the confirmation link from the terminal and open it.
+Until you set up an email service, emails are **printed in the terminal**. After someone signs up, copy the confirmation link from the terminal and open it. Nothing arrives in a real inbox.
 
 ## Back up
 
@@ -152,6 +228,8 @@ This makes one zip file in `backups/` with the database and all uploads. Run it 
 
 To restore: stop the site, then unzip `db.sqlite3` and the `media` folder into the project folder.
 
+This command is for the SQLite file. For the online site on Neon, use Neon's own restore and export tools.
+
 ## Before you put it online
 
 Set these on your web server:
@@ -160,6 +238,7 @@ Set these on your web server:
 |---|---|
 | `DJANGO_DEBUG` | `0` |
 | `DJANGO_SECRET_KEY` | a new long random text (your old key was shared, so do not use it) |
+| `ADMIN_CODE` | your own secret code for new admins, at least 12 characters |
 | `DJANGO_ALLOWED_HOSTS` | your web address, for example `ubumenyi.rw,www.ubumenyi.rw` |
 | `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_USER`, `DJANGO_EMAIL_PASSWORD`, `DJANGO_EMAIL_FROM` | from your email service |
 | `DJANGO_ADMIN_URL` | a secret address for Advanced settings, for example `site-office/` |
@@ -185,12 +264,40 @@ Then:
 
 ## On Render
 
-- Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py seed_content`
-- Start command: `gunicorn UBUMENYI.wsgi:application`
-- Set `DJANGO_DEBUG=0` and `DJANGO_SECRET_KEY`.
-- Django sends the uploaded files there, to logged-in people only.
+**If you already have a Render service**, do not make a new one. Open it and set **Build Command** to `bash build.sh`. Under **Environment**, add the values from the table below, and `DJANGO_SECRET_KEY` (a new long random text) if it is not there yet. Then push. You can also set **Start Command** to `gunicorn UBUMENYI.wsgi:application --threads 4 --timeout 120`.
 
-**Important:** without a persistent disk or an outside database, Render loses everything saved on the site at each new deploy: accounts, progress, uploads and recordings. The project keeps its database in `db.sqlite3` and uploads in `media/`, so this needs to be set up before real users join.
+The free plan works with a free database from [Neon](https://neon.com). Accounts, pictures, videos and word recordings are all kept in that database, so a new deploy does not erase them.
+
+1. **Neon:** make a free account and a project (choose a region near your Render service, for example US East for Render's Ohio). Press **Connect** and copy the connection string. It starts with `postgresql://`. Keep it secret.
+2. **GitHub:** push this project to your repository. `render.yaml` must be at the top of the repository, next to the `ubumenyi/` folder.
+3. **Render:** choose **New**, then **Blueprint**, and pick your repository and branch.
+4. Type the values it asks for:
+
+| Name | What to type |
+|---|---|
+| `DATABASE_URL` | the connection string from Neon |
+| `DJANGO_SUPERUSER_USERNAME` | the owner's user name |
+| `DJANGO_SUPERUSER_EMAIL` | the owner's email |
+| `DJANGO_SUPERUSER_PASSWORD` | a strong password, at least 10 characters |
+| `ADMIN_CODE` | a secret sentence of at least 12 characters, for new admins |
+
+5. When the deploy is finished, open your address followed by `/manage/login/` and sign in as the owner. Set up the authenticator app, then record the words.
+
+The owner account is made only once. After your first sign-in, delete `DJANGO_SUPERUSER_PASSWORD` in Render's **Environment** page. Change your password inside the site.
+
+### Email on Render
+
+The free plan closes the usual email ports. Without email, new people cannot confirm their account by themselves. You have two choices:
+
+- **Approve each person** (nothing to set up): admin portal, **Users and roles**, press **Manage** next to the name, then **Allow signing in again**. Do it within 48 hours.
+- **Send email with Brevo** (free account): confirm your sender address in Brevo, create an API key, then in Render open **Environment** and add `BREVO_API_KEY` (the key) and `DJANGO_EMAIL_FROM` (the confirmed address).
+
+### Good to know
+
+- A free service sleeps after 15 minutes without visitors. The next visit takes about one minute.
+- The free Neon database holds 1 GB. Pictures and word recordings are small; upload few long videos.
+- Render's own free database is deleted after its trial time, so do not use it for real users.
+- What is on your own computer is not copied. Accounts, uploads and recordings made there stay there.
 
 ## Run the tests
 

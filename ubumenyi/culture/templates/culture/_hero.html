@@ -1,0 +1,25 @@
+{% load look %}
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="badge"><span lang="rw">Ubumenyi ni Ubusenge</span> · Knowledge is Light</p>
+      <h1>Learn Rwanda’s culture in Kinyarwanda and English.</h1>
+      <p class="lead">Explore language, history, arts and heritage through short lessons, sound recordings, proverbs, quizzes and live sessions with teachers. Rwanda and its neighbours, free to join.</p>
+      <div class="actions">
+        {% if user.is_authenticated %}
+          <a class="button" href="{% url 'learn_home' %}">Start Learning</a>
+          <a class="button plain" href="{% url 'library' %}">Watch, look and read</a>
+        {% else %}
+          <a class="button" href="{% url 'signup' %}">Start Learning</a>
+          <a class="button plain" href="{% url 'about' %}">Our Story →</a>
+        {% endif %}
+      </div>
+      <dl class="hero-stats">
+        <div><dt>cultural paths</dt><dd>{{ paths|length }}</dd></div>
+        <div><dt>countries: Rwanda and neighbours</dt><dd>6</dd></div>
+        <div><dt>and English</dt><dd>Kinyarwanda</dd></div>
+      </dl>
+    </div>
+    <div class="hero-image"><img src="{% hero_picture %}" alt="Rwandan intore dancers" width="1200" height="800"></div>
+  </div>
+</section>

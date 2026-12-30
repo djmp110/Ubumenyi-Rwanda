@@ -19,6 +19,6 @@
       <li>No messages yet. Open a member's profile and press "Send a message".</li>
     {% endfor %}
   </ul>
-  <p><a href="{% url 'member_list' %}">Find a member</a></p>
+  {% if perms.community.change_report %}<p><a href="{% url 'member_list' %}">Find a member</a></p>{% endif %}
 </div>
 {% endblock %}

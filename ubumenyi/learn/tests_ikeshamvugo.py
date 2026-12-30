@@ -35,11 +35,35 @@ class IkeshamvugoTests(TestCase):
             with self.subTest(topic=title):
                 self.assertContains(response, title)
 
-    def test_members_find_it_in_the_menu_and_on_the_learn_page(self):
-        for name in ["home", "learn_home"]:
-            with self.subTest(page=name):
-                self.assertContains(self.client.get(reverse(name)),
-                                    f'href="{reverse("ikeshamvugo")}"')
+    def section_of(self, address):
+        html = self.client.get(address).content.decode()
+        self.assertIn('id="ikeshamvugo"', html)
+        return html.split('id="ikeshamvugo"')[1].split("</section>")[0]
+
+    def test_it_is_a_section_of_the_learn_page_with_every_topic(self):
+        section = self.section_of(reverse("learn_home"))
+        topics = Lesson.objects.published().filter(course__subject="ikeshamvugo")
+        self.assertEqual(len(topics), 7)
+        for lesson in topics:
+            with self.subTest(topic=lesson.title):
+                self.assertIn(f'href="{reverse("ikeshamvugo")}#{lesson.slug}"', section)
+
+    def test_it_is_not_a_tab_of_the_menu(self):
+        html = self.client.get(reverse("home")).content.decode()
+        menu = html.split('id="menu"')[1].split("</nav>")[0]
+        self.assertNotIn(reverse("ikeshamvugo"), menu)
+
+    def test_the_word_page_leads_back_to_learn(self):
+        content = self.page().content.decode().split("<main")[1]
+        self.assertIn(f'href="{reverse("learn_home")}#ikeshamvugo"', content)
+
+    def test_the_language_page_keeps_it_apart_from_the_other_chapters(self):
+        address = Course.objects.get(subject="ikeshamvugo").pillar.get_absolute_url()
+        html = self.client.get(address).content.decode()
+        chapters = html.split('id="ikeshamvugo"')[0]
+        word = Lesson.objects.filter(course__subject="ikeshamvugo").first()
+        self.assertNotIn(word.get_absolute_url(), chapters)
+        self.assertIn(word.get_absolute_url(), self.section_of(address))
 
     def test_the_course_address_is_the_section(self):
         course = Course.objects.get(subject="ikeshamvugo")

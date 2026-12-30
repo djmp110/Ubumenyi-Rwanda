@@ -90,6 +90,58 @@ class Message(models.Model):
         ordering = ["created_at", "pk"]
 
 
+def _one_target():
+    """Exactly one of the two: a library item or a chapter."""
+    return (models.Q(media__isnull=False, lesson__isnull=True)
+            | models.Q(media__isnull=True, lesson__isnull=False))
+
+
+class ItemComment(models.Model):
+    """A comment on a library item or a chapter."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="item_comments")
+    media = models.ForeignKey(
+        "culture.MediaItem", on_delete=models.CASCADE, null=True, blank=True,
+        related_name="comments")
+    lesson = models.ForeignKey(
+        "learn.Lesson", on_delete=models.CASCADE, null=True, blank=True,
+        related_name="comments")
+    body = models.TextField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_hidden = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        verbose_name = "comment on an item"
+        verbose_name_plural = "comments on items"
+        constraints = [
+            models.CheckConstraint(condition=_one_target(), name="item_comment_one_target")]
+
+    def __str__(self):
+        return f"{self.user.username}: {self.body[:40]}"
+
+    @property
+    def target(self):
+        return self.media or self.lesson
+
+
+class ItemLike(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="item_likes")
+    media = models.ForeignKey(
+        "culture.MediaItem", on_delete=models.CASCADE, null=True, blank=True,
+        related_name="likes")
+    lesson = models.ForeignKey(
+        "learn.Lesson", on_delete=models.CASCADE, null=True, blank=True, related_name="likes")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=_one_target(), name="item_like_one_target"),
+            models.UniqueConstraint(fields=["user", "media"], name="one_like_per_media"),
+            models.UniqueConstraint(fields=["user", "lesson"], name="one_like_per_lesson"),
+        ]
+
+
 class Report(models.Model):
     REASONS = [
         ("spam", "Spam or advertising"),
@@ -112,6 +164,8 @@ class Report(models.Model):
         "ForumReply", on_delete=models.CASCADE, null=True, blank=True, related_name="reports")
     message = models.ForeignKey(
         Message, on_delete=models.CASCADE, null=True, blank=True, related_name="reports")
+    item_comment = models.ForeignKey(
+        ItemComment, on_delete=models.CASCADE, null=True, blank=True, related_name="reports")
     reason = models.CharField(max_length=12, choices=REASONS)
     details = models.TextField(max_length=500, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -124,7 +178,8 @@ class Report(models.Model):
         if self.message:  # private: do not copy its text into lists
             target = f"a message from {self.message.sender.username}"
         else:
-            target = self.story or self.comment or self.topic or self.reply
+            target = (self.story or self.comment or self.topic or self.reply
+                      or self.item_comment)
         return f"{self.get_reason_display()}: {target}"
 
 

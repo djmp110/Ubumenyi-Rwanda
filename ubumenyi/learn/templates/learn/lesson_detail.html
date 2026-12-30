@@ -23,7 +23,9 @@
   {% if lesson.audio %}<p><strong>Listen</strong></p><audio controls preload="none" src="{{ lesson.audio.url }}"></audio>{% endif %}
   {% if lesson.book %}<p class="actions"><a class="button plain" href="{{ lesson.book.url }}">Read the book</a><a class="button plain" href="{{ lesson.book.url }}" download>Download it (PDF)</a></p>{% endif %}
 
-  {% if phrases %}
+  {% if phrases and lesson.course.subject == "ikeshamvugo" %}
+    {% include "learn/_wrong_right.html" with words=phrases %}
+  {% elif phrases %}
     <table class="words">
       <thead><tr><th scope="col">Kinyarwanda</th><th scope="col">English</th><th scope="col">Note</th></tr></thead>
       <tbody>
@@ -54,13 +56,15 @@
       <form method="post" action="{% url 'note_save' lesson.pk %}" class="form">
         {% csrf_token %}
         <label for="note-body">Only you can see this.</label>
-        <textarea id="note-body" name="body" rows="4" maxlength="3000">{{ note.body }}</textarea>
+        <textarea id="note-body" name="body" rows="4" maxlength="3000" placeholder="For example: Practise these words again on Saturday.">{{ note.body }}</textarea>
         <button class="button plain">Save note</button>
       </form>
     {% else %}
       <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to keep notes on this chapter.</p>
     {% endif %}
   </section>
+
+  {% if feedback %}{% include "community/_feedback.html" %}{% endif %}
 
   <p class="section">
     {% if previous %}<a href="{{ previous.get_absolute_url }}">Previous chapter: {{ previous.title }}</a><br>{% endif %}

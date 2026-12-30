@@ -1,9 +1,11 @@
 {% extends "portal/base_manage.html" %}
+{% load examples %}
 {% load static %}
 {% block title %}Record: {{ word.kinyarwanda }}{% endblock %}
 {% block portal %}
 <p><a href="{% url 'manage_sounds' %}">All words</a></p>
 <h1>Record a word</h1>
+{% see_example "word" %}
 <div class="record-card">
   <p class="record-word" lang="rw">{{ word.kinyarwanda }}</p>
   <p class="record-meaning">{{ word.english }}</p>

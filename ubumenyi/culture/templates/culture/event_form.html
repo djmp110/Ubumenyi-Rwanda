@@ -1,11 +1,14 @@
 {% extends "base.html" %}
+{% load examples %}
 {% block title %}Add an event{% endblock %}
 {% block content %}
 <div class="wrap narrow">
   <h1>Add an event</h1>
+  {% if is_agent %}<p class="note">An admin checks your event before others see it.</p>{% endif %}
+  {% see_example "event" %}
   <form method="post" enctype="multipart/form-data" class="form">
     {% csrf_token %}{{ form }}
-    <button class="button">Add event</button>
+    <button class="button">{% if is_agent %}Send to the admin{% else %}Add event{% endif %}</button>
   </form>
 </div>
 {% endblock %}

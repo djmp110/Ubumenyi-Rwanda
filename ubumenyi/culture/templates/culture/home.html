@@ -1,23 +1,58 @@
 {% extends "base.html" %}
+{% load look %}
 {% block title %}The culture of Rwanda and its neighbours{% endblock %}
+{% block body_class %}home{% endblock %}
 {% block content %}
+{% include "culture/_hero.html" %}
+<div class="wide">
+  {% if paths %}{% include "culture/_paths.html" %}{% endif %}
+
+  {% if featured_lessons %}
+  <section class="featured">
+    <div class="centre-head"><h2>Featured lessons</h2><p>Start with one of these chapters.</p></div>
+    <ul class="lesson-grid">
+      {% for lesson in featured_lessons %}
+        <li><a href="{{ lesson.get_absolute_url }}">
+          <span class="type-pill">{{ lesson|lesson_type }}</span>
+          <h3>{{ lesson.title }}</h3>
+          {% if lesson.title_rw %}<p class="rw" lang="rw">{{ lesson.title_rw }}</p>{% endif %}
+          <p>{{ lesson.intro|truncatewords:24 }}</p>
+          <span class="meta"><span aria-hidden="true">{{ lesson.course.pillar|path_icon }}</span> {{ lesson.course.pillar.title }}</span>
+        </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if sessions %}
+  <section class="live-preview">
+    <div class="centre-head"><h2>Upcoming live sessions</h2><p><a href="{% url 'live_session_list' %}">All sessions</a></p></div>
+    <ul class="live-grid">
+      {% for session in sessions %}
+        <li><a href="{{ session.get_absolute_url }}">
+          <span class="live-time">{{ session.starts_at|date:"D j M, H:i" }}</span>
+          <h3>{{ session.title }}</h3>
+          <span class="meta">with {{ session.host.username }}</span>
+        </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+
 <div class="wrap">
-  <div class="hero home-watch">
-    <div>
-      <h1>The culture of Rwanda and its neighbours</h1>
-      <p class="lead">Dance, drums, art, history, food and stories from Rwanda, Burundi, Uganda, Tanzania, DR Congo and Kenya.</p>
-      <div class="actions">
-        <a class="button" href="{% url 'library' %}">Watch, look and read</a>
-        <a class="button plain" href="{% url 'learn_home' %}">Start learning</a>
-      </div>
-    </div>
+  {% if examples %}
+  <section class="section home-watch">
+    <div class="section-head"><h2>Videos, pictures and books</h2><a href="{% url 'library' %}">Open the library</a></div>
     {% if featured %}
-      <figure class="featured">
+      <figure class="watch">
         <video controls preload="metadata" src="{{ featured.file.url }}" {% if featured.cover %}poster="{{ featured.cover.url }}"{% endif %}></video>
         <figcaption><a href="{{ featured.get_absolute_url }}">{{ featured.title }}</a></figcaption>
       </figure>
     {% endif %}
-  </div>
+    <div class="media-grid">{% for item in examples %}{% include "culture/_media_card.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
 
   {% if region %}
   <section class="section">
@@ -33,23 +68,6 @@
   </section>
   {% endif %}
 
-  {% if examples %}
-  <section class="section">
-    <div class="section-head"><h2>Videos, pictures and books</h2><a href="{% url 'library' %}">Open the library</a></div>
-    <div class="media-grid">{% for item in examples %}{% include "culture/_media_card.html" %}{% endfor %}</div>
-  </section>
-  {% endif %}
-
-  {% if pillars %}
-  <section class="section">
-    <div class="section-head"><h2>Four pillars of knowledge</h2></div>
-    <ul class="pillars">
-      {% for pillar in pillars %}
-        <li><a href="{{ pillar.get_absolute_url }}">{% if pillar.picture %}<img src="{{ pillar.picture.url }}" alt="" loading="lazy">{% endif %}<strong>{{ pillar.title }}</strong><span class="rw" lang="rw">{{ pillar.title_rw }}</span></a><p>{{ pillar.description }}</p></li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
 </div>
 
 {% if proverb %}
@@ -67,7 +85,7 @@
 <div class="wrap">
   <section class="section home-words">
     <div class="section-head"><h2>Speak a little Kinyarwanda</h2><a href="{% url 'learn_home' %}">All courses</a></div>
-    <div class="hero">
+    <div class="split">
       <div>
         <p class="rw greeting" lang="rw">{{ greeting.word }}</p>
         {% include "learn/_sound.html" with phrase=greeting_word %}
@@ -117,7 +135,7 @@
     {% if latest_stories %}
       <div class="cards">{% for story in latest_stories %}{% include "culture/_story_card.html" %}{% endfor %}</div>
     {% else %}
-      <div class="empty"><p>No stories yet. Tell the first one: a proverb your grandmother used, a song, or how your family celebrates.</p><p><a class="button" href="{% url 'my_story_create' %}">Share a story</a></p></div>
+      <div class="empty"><p>No stories yet.</p>{% if may_contribute %}<p>Tell the first one: a proverb your grandmother used, a song, or how your family celebrates.</p><p><a class="button" href="{% url 'my_story_create' %}">Share a story</a></p>{% endif %}</div>
     {% endif %}
   </section>
 

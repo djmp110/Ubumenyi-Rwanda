@@ -27,7 +27,10 @@ def as_member(client, username="reader"):
     """Log in as an ordinary member: the site is closed to visitors."""
     from django.contrib.auth.models import User
 
+    from portal.models import Membership
+
     user, created = User.objects.get_or_create(username=username)
+    Membership.objects.get_or_create(user=user)
     client.force_login(user)
     return user
 

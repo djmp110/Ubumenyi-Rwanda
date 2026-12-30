@@ -12,7 +12,7 @@ from culture.models import Country, Event, MediaItem
 from learn.models import Course, Lesson, Pillar
 from learn.quiz import build_questions
 from security.uploads import validate_audio, validate_pdf, validate_picture, validate_video
-from security.testing import as_member
+from security.testing import login_verified, as_member
 
 REGION = ["rwanda", "burundi", "uganda", "tanzania", "dr-congo", "kenya"]
 
@@ -116,10 +116,11 @@ class CultureContentTests(TestCase):
         self.assertContains(response, reverse("library"))
         self.assertLess(html.index("home-watch"), html.index("home-words"))
 
-    def test_a_member_can_add_an_event_with_a_picture(self):
+    def test_a_teacher_can_add_an_event_with_a_picture(self):
         photo = io.BytesIO()
         Image.new("RGB", (40, 30), "green").save(photo, "JPEG")
-        self.client.force_login(User.objects.create_user("keza", "keza@example.com", "a-long-test-pass-9"))
+        login_verified(self.client, User.objects.create_user(
+            "keza", "keza@example.com", "a-long-test-pass-9", is_staff=True))
         self.assertContains(self.client.get(reverse("event_create")), 'enctype="multipart/form-data"')
         self.client.post(reverse("event_create"), {
             "title": "Dance night", "location": "Huye", "description": "Come.",

@@ -7,6 +7,8 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import URLPattern, URLResolver, get_resolver, reverse
 
+from learn.models import Lesson
+
 from .testing import PASSWORD, login_verified
 
 # Every page a visitor may open without an account. Adding to this list is a decision.
@@ -17,6 +19,7 @@ OPEN_TO_VISITORS = {
     "password_reset", "password_reset_done", "password_reset_confirm",
     "password_reset_complete",
     "privacy",  # people read it before they join
+    "about",  # what the platform is, for people deciding whether to join
     "certificate_check", "certificate_verify",  # an employer checking a certificate
     "service_worker", "manifest", "offline_page",  # no content, needed by the browser
 }
@@ -72,11 +75,15 @@ class OnlyForMembersTests(TestCase):
         self.assertTemplateUsed(response, "culture/welcome.html")
         self.assertContains(response, reverse("signup"))
         self.assertContains(response, reverse("login"))
-        for name in ["learn_home", "library", "story_list", "forum_list", "member_list",
-                     "dictionary", "proverb_list", "leaderboard", "search"]:
+        # The menu names the paths into the site, but no chapter, story or file is shown.
+        for name in ["library", "story_list", "member_list", "proverb_list", "leaderboard",
+                     "search"]:
             with self.subTest(link=name):
                 self.assertNotContains(response, f'href="{reverse(name)}"')
                 self.assertNotContains(response, f'action="{reverse(name)}"')
+        for lesson in Lesson.objects.published():
+            self.assertNotContains(response, lesson.get_absolute_url())
+        self.assertNotContains(response, "/media/")
 
     def test_members_see_the_full_home_page(self):
         self.client.force_login(User.objects.create_user("keza", password=PASSWORD))
@@ -91,6 +98,7 @@ class OnlyForMembersTests(TestCase):
         self.assertRedirects(response, reverse("library"))
 
 
+@override_settings(FILES_IN_DATABASE=False)  # files on disk; culture/tests_storage.py has the rest
 class UploadedFileTests(TestCase):
     def setUp(self):
         folder = Path(settings.MEDIA_ROOT, "tests")

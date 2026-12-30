@@ -2,15 +2,18 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from community.feedback import feedback
 from community.models import Block, Bookmark, Comment, Follow, Like, Report
 from community.utils import safe_next
-from learn.models import Course, LearnerStats, Lesson, Phrase, Pillar
+from learn.models import Course, LearnerStats, Lesson, LiveSession, Phrase, Pillar
+from portal.roles import is_agent, may_contribute
 from security.ratelimit import limit
 from security.roles import is_moderator
 
@@ -27,6 +30,17 @@ def is_owner_or_moderator(user, obj):
     """True if the user owns obj or is staff/superuser."""
     owner = getattr(obj, "user", None) or getattr(obj, "created_by", None)
     return user.is_authenticated and (owner == user or is_moderator(user))
+
+
+def require_contributor(user):
+    if not may_contribute(user):
+        raise PermissionDenied
+
+
+def check_first(user, thing):
+    """What an agent sends is shown only after an admin has looked at it."""
+    if is_agent(user):
+        thing.is_hidden = thing.is_waiting = True
 
 
 def visible_stories(user):
@@ -48,11 +62,27 @@ def page_of(request, queryset, per_page):
 # Home
 
 @login_not_required
+def about(request):
+    """What the platform is, for people deciding whether to join."""
+    return render(request, "culture/about.html")
+
+
+def featured_lessons():
+    """One published chapter for each path, one with a video when there is one."""
+    chosen = []
+    for pillar in Pillar.objects.all():
+        chapters = (Lesson.objects.published().filter(course__pillar=pillar)
+                    .select_related("course__pillar").order_by("course__order", "order", "pk"))
+        chapter = chapters.exclude(video="").first() or chapters.first()
+        if chapter:
+            chosen.append(chapter)
+    return chosen
+
+
+@login_not_required
 def home(request):
     if not request.user.is_authenticated:
-        return render(request, "culture/welcome.html", {
-            "greeting": greeting_for(timezone.localtime().hour),
-        })
+        return render(request, "culture/welcome.html")
     stories = visible_stories(request.user).filter(is_hidden=False)
     following_stories = list(stories.filter(user__follower_set__follower=request.user)[:3])
     card_phrases = [
@@ -80,7 +110,9 @@ def home(request):
         ).exclude(audio="").first(),
         "proverb": proverb_of_the_day(timezone.localdate()),
         "card_phrases": card_phrases,
-        "pillars": Pillar.objects.all(),
+        "featured_lessons": featured_lessons(),
+        "sessions": LiveSession.objects.filter(
+            is_cancelled=False, starts_at__gte=timezone.now()).order_by("starts_at")[:3],
         "courses": Course.objects.annotate(
             lesson_count=Count("lessons", filter=Q(lessons__status="published")),
         ).filter(subject="kinyarwanda").order_by("order", "pk")[:4],
@@ -104,6 +136,9 @@ def logout_view(request):
 # Members
 
 def member_list(request):
+    """The list of everyone. Only an admin may look through it."""
+    if not is_moderator(request.user):
+        raise PermissionDenied
     query = request.GET.get("q", "").strip()
     role = request.GET.get("role", "")
     members = (
@@ -141,7 +176,7 @@ def profile_create(request, user_id):
 
     if not (request.user == user_obj or is_moderator(request.user)):
         messages.error(request, "You can only create your own profile.")
-        return redirect("member_list")
+        return redirect("home")
 
     if getattr(user_obj, "cultural_profile", None):
         return redirect("profile_detail", pk=user_obj.cultural_profile.pk)
@@ -218,7 +253,7 @@ def profile_delete(request, pk):
     if request.method == "POST":
         profile.delete()
         messages.info(request, "Profile deleted.")
-        return redirect("member_list")
+        return redirect("home")
 
     return render(request, "culture/profile_delete.html", {"profile": profile})
 
@@ -282,7 +317,9 @@ def story_detail(request, pk):
         "liked": signed_in and Like.objects.filter(user=request.user, story=story).exists(),
         "saved": signed_in and Bookmark.objects.filter(user=request.user, story=story).exists(),
         "report_reasons": Report.REASONS,
-        "can_manage": is_owner_or_moderator(request.user, story),
+        "can_delete": is_owner_or_moderator(request.user, story),
+        "can_edit": is_moderator(request.user)
+        or (story.user == request.user and may_contribute(request.user)),
         "related": visible_stories(request.user)
         .filter(category=story.category, is_hidden=False).exclude(pk=story.pk)[:3],
     })
@@ -298,12 +335,16 @@ def member_stories(request, user_id):
 
 
 def _publish_story(request, author):
+    require_contributor(request.user)
     if request.method == "POST":
         form = CulturalStoryForm(request.POST, request.FILES)
         form.instance.user = author
         if form.is_valid():
+            check_first(request.user, form.instance)
             story = form.save()
-            messages.success(request, f"Story \u201c{story.title}\u201d was published.")
+            messages.success(
+                request, "Your story was sent. An admin will check it."
+                if story.is_waiting else f"Story \u201c{story.title}\u201d was published.")
             return redirect("story_detail", pk=story.pk)
         messages.error(request, "Please fix the errors below.")
     else:
@@ -340,10 +381,13 @@ def story_update(request, pk):
     if not is_owner_or_moderator(request.user, story):
         messages.error(request, "You can only edit your own stories.")
         return redirect("story_detail", pk=story.pk)
+    if not is_moderator(request.user):
+        require_contributor(request.user)  # rewriting a story is adding content
 
     if request.method == "POST":
         form = CulturalStoryForm(request.POST, request.FILES, instance=story)
         if form.is_valid():
+            check_first(request.user, form.instance)
             form.save()
             messages.success(request, "Story updated.")
             return redirect("story_detail", pk=story.pk)
@@ -414,7 +458,9 @@ def event_list(request):
 
 
 def event_detail(request, pk):
-    events = Event.objects.all() if is_moderator(request.user) else Event.objects.filter(is_hidden=False)
+    events = Event.objects.all()
+    if not is_moderator(request.user):
+        events = events.filter(Q(is_hidden=False) | Q(created_by=request.user))
     event = get_object_or_404(events, pk=pk)
     return render(request, "culture/event_detail.html", {
         "event": event,
@@ -429,13 +475,16 @@ def event_detail(request, pk):
 @login_required
 @limit("event", 10, 3600)
 def event_create(request):
+    require_contributor(request.user)
     if request.method == "POST":
         form = EventForm(request.POST, request.FILES)
         if form.is_valid():
             event = form.save(commit=False)
             event.created_by = request.user
+            check_first(request.user, event)
             event.save()
-            messages.success(request, "Event added.")
+            messages.success(request, "Your event was sent. An admin will check it."
+                             if event.is_waiting else "Event added.")
             return redirect(event)
         messages.error(request, "Please fix the errors below.")
     else:
@@ -484,8 +533,9 @@ def search(request):
                 | Q(tags__name__icontains=query)
                 | Q(pk__in=CulturalStory.objects.filter(country__name__icontains=query))
             ).distinct()[:12],
+            # Searching must not be a way round the members list.
             "members": User.objects.filter(is_active=True, username__icontains=query)
-            .select_related("cultural_profile")[:12],
+            .select_related("cultural_profile")[:12] if is_moderator(request.user) else [],
             "phrases": Phrase.objects.filter(lesson__status="published").filter(
                 Q(kinyarwanda__icontains=query) | Q(english__icontains=query)
             ).select_related("lesson__course")[:12],
@@ -526,6 +576,7 @@ def media_detail(request, pk):
              and SavedItem.objects.filter(user=request.user, item=item).exists())
     return render(request, "culture/media_detail.html", {
         "item": item, "saved": saved,
+        "feedback": feedback(request.user, "library", item),
         "more": MediaItem.objects.published().filter(pillar=item.pillar)
         .exclude(pk=item.pk)[:3] if item.pillar else [],
     })

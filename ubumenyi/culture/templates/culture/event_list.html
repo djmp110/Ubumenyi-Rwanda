@@ -4,7 +4,7 @@
 <div class="wrap">
   <div class="section-head">
     <h1>{% if past %}Past events{% else %}Coming events{% endif %}</h1>
-    <a class="button" href="{% url 'event_create' %}">Add an event</a>
+    {% if may_contribute %}<a class="button" href="{% url 'event_create' %}">Add an event</a>{% endif %}
   </div>
   <p>{% if past %}<a href="{% url 'event_list' %}">Show coming events</a>{% else %}<a href="?past=1">Show past events</a>{% endif %}</p>
   {% if page.object_list %}

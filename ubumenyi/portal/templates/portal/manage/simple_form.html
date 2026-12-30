@@ -1,8 +1,10 @@
 {% extends "portal/base_manage.html" %}
+{% load examples %}
 {% block title %}{{ title }}{% endblock %}
 {% block portal %}
 <p><a href="{% url back %}">Back to the list</a></p>
 <h1>{{ title }}</h1>
+{% if example %}{% see_example example %}{% endif %}
 <form method="post" enctype="multipart/form-data" class="form wide">
   {% csrf_token %}
   {{ form.as_div }}

@@ -1,0 +1,27 @@
+# Render reads this file: New > Blueprint, then choose the repository.
+services:
+  - type: web
+    name: ubumenyi
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: ubumenyi
+    buildCommand: bash build.sh
+    startCommand: gunicorn UBUMENYI.wsgi:application --threads 4 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      # Render asks you to type these once. They are never written in the project.
+      - key: DATABASE_URL
+        sync: false
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      # Only the person who knows this code can make an admin account (12 characters or more).
+      - key: ADMIN_CODE
+        sync: false

@@ -1,12 +1,15 @@
 {% extends "base.html" %}
+{% load examples %}
 {% block title %}{% if action == "Create" %}Share a story{% else %}Edit story{% endif %}{% endblock %}
 {% block content %}
 <div class="wrap narrow">
   <h1>{% if action == "Create" %}Share a story{% else %}Edit story{% endif %}</h1>
   {% if owner != user %}<p class="muted">For {{ owner.username }}</p>{% endif %}
+  {% if is_agent %}<p class="note">An admin checks your story before others see it.</p>{% endif %}
+  {% if action == "Create" %}{% see_example "story" %}{% endif %}
   <form method="post" enctype="multipart/form-data" class="form">
     {% csrf_token %}{{ form }}
-    <button class="button">{% if action == "Create" %}Publish story{% else %}Save changes{% endif %}</button>
+    <button class="button">{% if is_agent %}Send to the admin{% elif action == "Create" %}Publish story{% else %}Save changes{% endif %}</button>
   </form>
   <p class="meta section">Images up to 10 MB (JPG, PNG, WEBP, GIF). Videos up to 100 MB (MP4, WEBM, MOV, M4V).</p>
 </div>

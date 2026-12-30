@@ -8,7 +8,11 @@
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
-  <div class="band" aria-hidden="true"></div>
+  <header class="site-head">
+    <div class="head-row">
+      <a class="brand" href="/"><span class="brand-name"><span class="brand-mark">UBUMENYI</span> <span class="brand-hub">HUB</span></span></a>
+    </div>
+  </header>
   <main class="wrap">
     <p class="note">Saved copy for offline reading. <a href="/offline/">All saved chapters</a></p>
     <h1>{{ lesson.title }}</h1>
@@ -17,7 +21,9 @@
     {% if lesson.body %}<div class="story-body">{{ lesson.body|linebreaks }}</div>{% endif %}
     {% if lesson.body_rw %}<h2 lang="rw">{{ lesson.title_rw|default:"Ikinyarwanda" }}</h2><div class="story-body" lang="rw">{{ lesson.body_rw|linebreaks }}</div>{% endif %}
     {% if lesson.audio %}<audio controls src="{{ lesson.audio.url }}"></audio>{% endif %}
-    {% if phrases %}
+    {% if phrases and lesson.course.subject == "ikeshamvugo" %}
+      {% include "learn/_wrong_right.html" with words=phrases %}
+    {% elif phrases %}
       <table class="words">
         <thead><tr><th scope="col">Kinyarwanda</th><th scope="col">English</th></tr></thead>
         <tbody>{% for phrase in phrases %}<tr><td class="rw" lang="rw">{{ phrase.kinyarwanda }}{% include "learn/_sound.html" %}</td><td>{{ phrase.english }}{% if phrase.instead_of %} (do not say {{ phrase.instead_of }}){% endif %}</td></tr>{% endfor %}</tbody>

@@ -2,10 +2,10 @@
 {% block title %}My portal{% endblock %}
 {% block portal %}
 <h1>Muraho, {{ user.username }}</h1>
+{% include "portal/_tasks.html" %}
 <div class="stats">
   <div><strong>{{ stats.points|default:0 }}</strong>points</div>
   <div><strong>{{ streak }}</strong>day streak</div>
-  {% if next_chapter %}<p class="continue">Next for you<br><a class="button" href="{{ next_chapter.get_absolute_url }}">{{ next_chapter.title }}</a></p>{% endif %}
 </div>
 
 <section class="section">
