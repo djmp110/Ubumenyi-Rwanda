@@ -150,7 +150,6 @@ def ikeshamvugo(request):
                    .prefetch_related("phrases").order_by("course__order", "order", "pk"))
     for lesson in lessons:
         lesson.words = list(lesson.phrases.all())
-        lesson.replaces = any(word.instead_of for word in lesson.words)
     return render(request, "learn/ikeshamvugo.html", {"lessons": lessons})
 
 
@@ -290,7 +289,8 @@ def live_session_register(request, pk):
 # Offline use. Only public, published content is ever offered for saving.
 
 SHELL = ["css/fonts.css", "css/site.css", "js/early.js", "js/site.js", "js/offline.js",
-         "img/favicon.svg", "img/diamonds.svg", "img/icons.svg"] + [
+         "img/favicon.svg", "img/diamonds.svg", "img/icons.svg",
+         "img/imigongo.svg", "img/lattice.svg", "img/lattice-gold.svg"] + [
     f"fonts/{name}-normal.woff2" for name in (
         "inter-latin-400", "inter-latin-500", "inter-latin-600", "inter-latin-700",
         "inter-latin-800", "noto-serif-latin-600", "noto-serif-latin-700")]

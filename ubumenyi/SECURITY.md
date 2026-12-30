@@ -2,7 +2,7 @@
 
 This page lists how the site protects learners and administrators. You can use it in your project report.
 
-**Test result:** `python manage.py test` runs 401 automated tests, and all pass (30 December 2026, Django 6.1.4, on SQLite and on PostgreSQL 16; the SQLite backup test is skipped on PostgreSQL).
+**Test result:** `python manage.py test` runs 412 automated tests, and all pass (30 December 2026, Django 6.1.4, on SQLite and on PostgreSQL 16; the SQLite backup test is skipped on PostgreSQL).
 
 ## Section 4.4 of the report
 

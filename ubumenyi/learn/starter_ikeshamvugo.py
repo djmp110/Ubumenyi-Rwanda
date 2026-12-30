@@ -22,6 +22,15 @@ BANGAMBIKI = "https://bangambiki.wordpress.com/2011/03/19/ikeshamvugo-numwami/"
 NYC = ("https://www.nyc.gov.rw/fileadmin/templates/template_new/documents/"
        "Imivugire_yemewe_y_Ikinyarwanda.pdf")
 MURENGERA = "http://murengerantwari.unblog.fr/2009/05/08/ntibavuga-bavuga-ikeshamvugo/"
+REB_COURSE = "https://elearning.reb.rw/course/view.php?id=510"
+PANORAMA = "https://panorama.rw/ikeshamvugo-ntibavuga-bavuga-ku-nka/"
+
+# The wrong forms of the last three topics follow one rule: the words used for people
+# (aravuga, abana, inzu) are not used for animals. Sources state these ones directly:
+# the sounds of the cow, goat, dog, lion, hyena, cockerel and dove (NYC), the herd of
+# cows (REB_COURSE), and the homes of the king, cows and calves. The others are built
+# from the same rule, so a teacher should check them first. Things (river, aeroplane,
+# hoe) and words for people have no wrong form.
 
 # (slug, title, title in Kinyarwanda, introduction, sources, words)
 # A word is (what to say, what it means, what not to say, note).
@@ -93,50 +102,50 @@ TOPICS = [
      ]),
     ("amajwi", "Sounds of animals and things", "Amajwi",
      "Each animal, and many things, have their own verb for the sound they make.",
-     [MURENGERA, WIKIRWANDA, REB_WILD],
+     [MURENGERA, WIKIRWANDA, REB_WILD, NYC],
      [
-         ("Inka irabira", "The cow moos", "", ""),
-         ("Intama iratama", "The sheep bleats", "", ""),
-         ("Ihene irahebeba", "The goat bleats", "", ""),
-         ("Imbwa iramoka", "The dog barks", "", ""),
-         ("Intare iratontoma", "The lion roars", "", ""),
-         ("Impyisi irahuma", "The hyena calls", "", ""),
-         ("Isake irabika", "The cockerel crows", "", ""),
-         ("Inkokokazi irateteza", "The hen cackles", "", ""),
-         ("Inuma iraguguza", "The dove coos", "", ""),
-         ("Inyoni zirajwigira", "The birds chirp", "", ""),
-         ("Umusambi urahiga", "The crowned crane calls", "", ""),
-         ("Igikeri kiragonga", "The frog croaks", "", ""),
+         ("Inka irabira", "The cow moos", "Inka iravuga", ""),
+         ("Intama iratama", "The sheep bleats", "Intama iravuga", ""),
+         ("Ihene irahebeba", "The goat bleats", "Ihene iravuga", ""),
+         ("Imbwa iramoka", "The dog barks", "Imbwa iravuga", ""),
+         ("Intare iratontoma", "The lion roars", "Intare iravuga", ""),
+         ("Impyisi irahuma", "The hyena calls", "Impyisi iravuga", ""),
+         ("Isake irabika", "The cockerel crows", "Isake iravuga", ""),
+         ("Inkokokazi irateteza", "The hen cackles", "Inkokokazi iravuga", ""),
+         ("Inuma iraguguza", "The dove coos", "Inuma iravuga", ""),
+         ("Inyoni zirajwigira", "The birds chirp", "Inyoni ziravuga", ""),
+         ("Umusambi urahiga", "The crowned crane calls", "Umusambi uravuga", ""),
+         ("Igikeri kiragonga", "The frog croaks", "Igikeri kiravuga", ""),
          ("Umugezi urasuma", "The river roars", "", ""),
          ("Indege irahinda", "The aeroplane rumbles", "", ""),
          ("Isuka irarangira", "The hoe rings", "", ""),
      ]),
     ("ibyana-n-amatsinda", "Young ones and groups", "Ibyana n'amatsinda",
      "Young animals and groups of animals each have a name.",
-     [REB_S5, REB_ANIMALS],
+     [REB_S5, REB_ANIMALS, REB_COURSE],
      [
          ("abana", "children, the young of people", "", ""),
-         ("inyana", "calves", "", "Also imitavu."),
-         ("ibibwana", "puppies", "", ""),
-         ("imishwi", "chicks", "", ""),
-         ("ibyana by'intare", "lion cubs", "", ""),
-         ("ishyo ry'inka", "a herd of cows", "", ""),
-         ("umukumbi w'intama", "a flock of sheep", "", ""),
-         ("irumbo ry'inzuki", "a swarm of bees", "", ""),
+         ("inyana", "calves", "abana b'inka", "Also imitavu."),
+         ("ibibwana", "puppies", "abana b'imbwa", ""),
+         ("imishwi", "chicks", "abana b'inkoko", ""),
+         ("ibyana by'intare", "lion cubs", "abana b'intare", ""),
+         ("ishyo ry'inka", "a herd of cows", "umukumbi w'inka", ""),
+         ("umukumbi w'intama", "a flock of sheep", "ishyo ry'intama", ""),
+         ("irumbo ry'inzuki", "a swarm of bees", "umukumbi w'inzuki", ""),
      ]),
     ("intaho", "Homes of people and animals", "Intaho",
      "Where someone goes home to has its own word too.",
-     [REB_HOMES, REB_ANIMALS],
+     [REB_HOMES, REB_ANIMALS, PANORAMA],
      [
          ("Umuntu ataha mu nzu", "A person goes home to a house", "", ""),
-         ("Umwami ataha mu ngoro", "The king goes home to a palace", "", ""),
-         ("Inyoni zitaha mu cyari", "Birds go home to a nest", "", ""),
-         ("Inka zirara mu kiraro", "Cows sleep in a cattle shed", "", ""),
-         ("Inyana zirara mu ruhongore", "Calves sleep in a calf pen", "", ""),
-         ("Imbeba itaha mu muheno", "A rat goes home to a burrow", "", ""),
-         ("Impyisi itaha mu isenga", "A hyena goes home to a den", "", ""),
-         ("Inzoka itaha mu mwobo", "A snake goes home to a hole", "", ""),
-         ("Inkoko zitaha mu kibuti", "Hens go home to a hen house", "", ""),
-         ("Inzuki ziba mu mutiba", "Bees live in a hive", "", ""),
+         ("Umwami ataha mu ngoro", "The king goes home to a palace", "Umwami ataha mu nzu", ""),
+         ("Inyoni zitaha mu cyari", "Birds go home to a nest", "Inyoni zitaha mu nzu", ""),
+         ("Inka zirara mu kiraro", "Cows sleep in a cattle shed", "Inka zirara mu nzu", ""),
+         ("Inyana zirara mu ruhongore", "Calves sleep in a calf pen", "Inyana zirara mu nzu", ""),
+         ("Imbeba itaha mu muheno", "A rat goes home to a burrow", "Imbeba itaha mu nzu", ""),
+         ("Impyisi itaha mu isenga", "A hyena goes home to a den", "Impyisi itaha mu nzu", ""),
+         ("Inzoka itaha mu mwobo", "A snake goes home to a hole", "Inzoka itaha mu nzu", ""),
+         ("Inkoko zitaha mu kibuti", "Hens go home to a hen house", "Inkoko zitaha mu nzu", ""),
+         ("Inzuki ziba mu mutiba", "Bees live in a hive", "Inzuki ziba mu nzu", ""),
      ]),
 ]

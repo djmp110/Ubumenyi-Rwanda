@@ -23,7 +23,9 @@
   {% if lesson.audio %}<p><strong>Listen</strong></p><audio controls preload="none" src="{{ lesson.audio.url }}"></audio>{% endif %}
   {% if lesson.book %}<p class="actions"><a class="button plain" href="{{ lesson.book.url }}">Read the book</a><a class="button plain" href="{{ lesson.book.url }}" download>Download it (PDF)</a></p>{% endif %}
 
-  {% if phrases %}
+  {% if phrases and lesson.course.subject == "ikeshamvugo" %}
+    {% include "learn/_wrong_right.html" with words=phrases %}
+  {% elif phrases %}
     <table class="words">
       <thead><tr><th scope="col">Kinyarwanda</th><th scope="col">English</th><th scope="col">Note</th></tr></thead>
       <tbody>

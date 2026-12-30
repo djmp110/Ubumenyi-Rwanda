@@ -1,0 +1,18 @@
+<table class="words ikesha">
+  <thead>
+    <tr>
+      <th scope="col" class="wrong-head"><span lang="rw">Ntibavuga</span> (incorrect)</th>
+      <th scope="col" class="right-head"><span lang="rw">Bavuga</span> (correct)</th>
+      <th scope="col" class="gloss-head">Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for word in words %}
+      <tr>
+        <td class="not-said">{% if word.instead_of %}<span lang="rw">{{ word.instead_of }}</span>{% else %}<span aria-hidden="true">—</span><span class="sr-only">No wrong form recorded</span>{% endif %}</td>
+        <td class="said"><span class="rw" lang="rw">{{ word.kinyarwanda }}</span> {% include "learn/_sound.html" with phrase=word %}</td>
+        <td class="gloss">{{ word.english }}{% if word.note %}<span class="word-note">{{ word.note }}</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

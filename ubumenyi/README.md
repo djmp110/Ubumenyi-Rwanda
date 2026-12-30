@@ -5,7 +5,7 @@ A culture platform about Rwanda and its neighbours (Burundi, Uganda, Tanzania, D
 ## What is inside
 
 - **Members only:** a visitor sees a welcome page. Everything else needs an account.
-- **Ikeshamvugo:** the respectful special words (the king, drums, milk and cows, household things, sounds, young ones, homes), shown as "do not say / say", with flashcards and quizzes.
+- **Ikeshamvugo:** the respectful special words (the king, drums, milk and cows, household things, sounds, young ones, homes), shown as a table with the incorrect form and the correct form side by side, with flashcards and quizzes.
 - **Word sounds:** a Kinyarwanda speaker records each word in the admin portal, and learners press the speaker button to hear it.
 - **Culture first:** dance, drums, art, history, food, places and stories, with a page for each country.
 - **Culture library:** pictures, short videos, sounds and books.

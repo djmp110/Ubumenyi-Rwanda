@@ -17,24 +17,7 @@
       <h2><span class="rw" lang="rw">{{ lesson.title_rw|default:lesson.title }}</span></h2>
       {% if lesson.title_rw %}<p class="topic-meaning">{{ lesson.title }}</p>{% endif %}
       <p class="narrow-block">{{ lesson.intro }}</p>
-      <table class="words ikesha">
-        <thead>
-          <tr>
-            {% if lesson.replaces %}<th scope="col"><span lang="rw">Ntibavuga</span> (do not say)</th>{% endif %}
-            <th scope="col"><span lang="rw">Bavuga</span> (say)</th>
-            <th scope="col">Meaning</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for word in lesson.words %}
-            <tr>
-              {% if lesson.replaces %}<td class="not-said" data-label="Do not say"><span lang="rw">{{ word.instead_of }}</span></td>{% endif %}
-              <td class="said"><span class="rw" lang="rw">{{ word.kinyarwanda }}</span> {% include "learn/_sound.html" with phrase=word %}</td>
-              <td>{{ word.english }}{% if word.note %}<span class="word-note">{{ word.note }}</span>{% endif %}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+      {% include "learn/_wrong_right.html" with words=lesson.words %}
       <div class="actions">
         <a class="button plain small" href="{% url 'lesson_flashcards' lesson.course.slug lesson.slug %}">Flashcards</a>
         <a class="button small" href="{% url 'lesson_quiz' lesson.course.slug lesson.slug %}">Take the quiz</a>
