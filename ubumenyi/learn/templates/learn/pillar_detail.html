@@ -24,6 +24,7 @@
       <ul class="rows">
         {% for lesson in special %}{% include "learn/_chapter_row.html" %}{% endfor %}
       </ul>
+      
     </section>
   {% endif %}
   <p class="section"><a href="{% url 'forum_list' %}?pillar={{ pillar.slug }}">Discuss {{ pillar.title }} in the forum</a></p>

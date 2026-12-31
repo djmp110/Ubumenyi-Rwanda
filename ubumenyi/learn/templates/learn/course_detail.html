@@ -11,6 +11,7 @@
       <li class="{% if lesson.is_done %}done{% endif %}">
         <div><h3><a href="{{ lesson.get_absolute_url }}">{{ lesson.title }}</a></h3></div>
         <span class="meta">{% if lesson.is_done %}Completed{% endif %}</span>
+        
       </li>
     {% endfor %}
   </ol>
