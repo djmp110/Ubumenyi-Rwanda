@@ -19,6 +19,7 @@
           <p>{{ lesson.intro|truncatewords:24 }}</p>
           <span class="meta"><span aria-hidden="true">{{ lesson.course.pillar|path_icon }}</span> {{ lesson.course.pillar.title }}</span>
         </a></li>
+
       {% endfor %}
     </ul>
   </section>
@@ -54,6 +55,7 @@
   </section>
   {% endif %}
 
+  
   {% if region %}
   <section class="section">
     <div class="section-head"><h2>Rwanda and its neighbours</h2><a href="{% url 'country_list' %}">All countries</a></div>
